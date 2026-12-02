@@ -12,7 +12,7 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <RepositoryUrl>https://github.com/blazorify/bootstrap</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>lambidu</Authors>
     <Company>Blazorify</Company>
     <Configurations>Debug;Release</Configurations>
@@ -37,6 +37,11 @@
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
     <PackageReference Include="System.Text.Encodings.Web" Version="10.0.0" />
     <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Blazorify.Bootstrap.Tests" />
+    <InternalsVisibleTo Include="Blazorify.Bootstrap.Tests.Browser" />
   </ItemGroup>
 
   <ItemGroup>

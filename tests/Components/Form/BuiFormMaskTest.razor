@@ -1,0 +1,64 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiFormMaskTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	[Fact]
+	public void Typing_StoresWithoutTheMask() {
+		String? value = null;
+		String? typed = null;
+		var cut = Render(@<BuiFormMask T="String" @bind-Value="value" OnInput="v => typed = v" Mask="0000 0000" />);
+
+		cut.Find("input").Input("12345");
+
+		Assert.Equal("12345", value);
+		Assert.Equal("12345", typed);
+		Assert.Equal("1234 5", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public void AValue_IsShownMasked() {
+		var cut = Render<BuiFormMask<String>>(p => p.Add(c => c.Value, "12345678").Add(c => c.Mask, "0000 0000"));
+
+		Assert.Equal("1234 5678", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public void ReadOnlyAndRequired_ReachTheInput() {
+		var cut = Render<BuiFormMask<String>>(p => p.Add(c => c.Mask, "00").Add(c => c.ReadOnly, true).Add(c => c.Required, true));
+
+		Assert.True(cut.Find("input").HasAttribute("readonly"));
+		Assert.True(cut.Find("input").HasAttribute("required"));
+	}
+
+	/// <summary>
+	/// Leaving the field replaced 5551234567 with (555) 123-4567 in the bound value.
+	/// </summary>
+	[Fact]
+	public void LeavingAPhone_KeepsTheDigits() {
+		String? value = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" />);
+
+		cut.Find("input").Input("(555) 123-4567");
+		cut.Find("input").Change("(555) 123-4567");
+
+		Assert.Equal("5551234567", value);
+	}
+
+	/// <summary>
+	/// Pasting 555-123-4567 lost its last four digits.
+	/// </summary>
+	[Fact]
+	public void PastingAPhone_KeepsEveryDigit() {
+		String? value = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" />);
+
+		cut.Find("input").Input("555-123-4567");
+
+		Assert.Equal("5551234567", value);
+	}
+}

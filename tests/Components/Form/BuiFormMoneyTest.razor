@@ -1,43 +1,166 @@
+@using System
 @namespace Blazorify.Bootstrap
-@inherits TestContext
+@inherits BunitContext
 
 @code {
+	public BuiFormMoneyTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// 1234.56 was stored as 123456: the point was dropped with the rest of the mask.
+	/// </summary>
 	[Fact]
-	public void ShouldSetValue() {
-		var value = 0m;
-		var cut = Render(@<BuiFormMoney @bind-Value="value" />);
+	public void Typing_Decimals_StoresTheNumberShown() {
+		Decimal? value = null;
+		var masked = "";
+		var cut = Render(@<BuiFormMoney @bind-Value="value" @bind-MaskedValue="masked" Culture="en-US" />);
 
-		var input = cut.Find("input");
-
-		input.Change("1234.56");
+		cut.Find("input").Input("1234.56");
 
 		Assert.Equal(1234.56m, value);
-	}
-
-	[Fact]
-	public void ShouldSetMaskedValue() {
-		var value = 0m;
-		var masked = "";
-
-		var cut = Render(@<BuiFormMoney @bind-Value="value" @bind-MaskedValue="masked" />);
-
-		var input = cut.Find("input");
-
-		input.Input("1234.56");
-
 		Assert.Equal("$1,234.56", masked);
+		Assert.Equal("$1,234.56", cut.Find("input").GetAttribute("value"));
+	}
+
+	/// <summary>
+	/// A value read before the visitor leaves and after they leave is the same number.
+	/// </summary>
+	[Fact]
+	public void Change_KeepsTheValue_AndCompletesTheDecimals() {
+		Decimal? value = null;
+		Decimal? reported = null;
+		var cut = Render(@<BuiFormMoney T="Decimal?" @bind-Value="value" OnChange="v => reported = v" Culture="en-US" />);
+
+		cut.Find("input").Input("$1,234.5");
+		cut.Find("input").Change("$1,234.5");
+
+		Assert.Equal(1234.5m, value);
+		Assert.Equal(1234.5m, reported);
+		Assert.Equal("$1,234.50", cut.Find("input").GetAttribute("value"));
+	}
+
+	/// <summary>
+	/// The text being typed is left alone while it stands for the bound value.
+	/// </summary>
+	[Fact]
+	public void Typing_AnUnfinishedNumber_IsNotCompletedYet() {
+		Decimal? value = null;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Culture="en-US" />);
+
+		cut.Find("input").Input("$1.");
+
+		Assert.Equal(1m, value);
+		Assert.Equal("$1.", cut.Find("input").GetAttribute("value"));
 	}
 
 	[Fact]
-	public void ShouldDisplayMaskedValue() {
-		var value = 0m;
+	public void Clearing_ANullable_StoresNull() {
+		Decimal? value = 5m;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Culture="en-US" />);
 
-		var cut = Render(@<BuiFormMoney @bind-Value="value" />);
+		cut.Find("input").Input("");
+		cut.Find("input").Change("");
 
-		var input = cut.Find("input");
+		Assert.Null(value);
+		Assert.Equal("", cut.Find("input").GetAttribute("value") ?? "");
+	}
 
-		input.Input("1234.56");
+	[Fact]
+	public void Clearing_ANumber_StoresZero() {
+		var value = 5m;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Culture="en-US" />);
 
-		Assert.Equal("$1,234.56", input.GetAttribute("value"));
+		cut.Find("input").Input("");
+		Assert.Equal("", cut.Find("input").GetAttribute("value") ?? "");
+
+		cut.Find("input").Change("");
+
+		Assert.Equal(0m, value);
+		Assert.Equal("$0.00", cut.Find("input").GetAttribute("value"));
+	}
+
+	/// <summary>
+	/// A number too large for the type once became zero.
+	/// </summary>
+	[Fact]
+	public void Typing_MoreThanTheTypeHolds_KeepsTheLastValue() {
+		Int32? value = 12;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Culture="en-US" />);
+
+		cut.Find("input").Input("$99,999,999,999");
+
+		Assert.Equal(12, value);
+		Assert.Equal("$12", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public void SettingTheValue_ShowsIt() {
+		var cut = Render<BuiFormMoney<Decimal>>(p => p.Add(c => c.Value, 1m).Add(c => c.Culture, "de-DE"));
+
+		cut.Render(p => p.Add(c => c.Value, 1234.5m));
+
+		Assert.Equal("1.234,50 €", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public void ChangingTheCulture_RewritesTheText() {
+		var cut = Render<BuiFormMoney<Decimal>>(p => p.Add(c => c.Value, 1234.5m).Add(c => c.Culture, "en-US"));
+
+		cut.Render(p => p.Add(c => c.Value, 1234.5m).Add(c => c.Culture, "de-DE"));
+
+		Assert.Equal("1.234,50 €", cut.Find("input").GetAttribute("value"));
+	}
+
+	/// <summary>
+	/// A value with more decimals than the currency shows all of them, and is not changed by being shown.
+	/// </summary>
+	[Fact]
+	public void Showing_MoreDecimalsThanTheCurrency_ShowsThemAll() {
+		var value = 1.239m;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Culture="en-US" />);
+
+		Assert.Equal("$1.239", cut.Find("input").GetAttribute("value"));
+		Assert.Equal(1.239m, value);
+	}
+
+	/// <summary>
+	/// Switching 1234.5 to yen, which has no decimals, showed ￥1,235: an amount that was never stored.
+	/// </summary>
+	[Fact]
+	public void ChangingToACurrencyWithoutDecimals_KeepsTheValueAndShowsIt() {
+		var changes = 0;
+		var cut = Render<BuiFormMoney<Decimal>>(p => p.Add(c => c.Value, 1234.5m).Add(c => c.Culture, "en-US").Add(c => c.ValueChanged, (Decimal v) => changes++));
+
+		cut.Render(p => p.Add(c => c.Value, 1234.5m).Add(c => c.Culture, "ja-JP"));
+
+		Assert.Equal("￥1,234.5", cut.Find("input").GetAttribute("value"));
+		Assert.Equal(0, changes);
+	}
+
+	[Fact]
+	public void AMask_ReplacesTheMoneyFormat() {
+		String? value = null;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Mask="000-000" />);
+
+		cut.Find("input").Input("123456");
+
+		Assert.Equal("123456", value);
+		Assert.Equal("123-456", cut.Find("input").GetAttribute("value"));
+	}
+
+	/// <summary>
+	/// Typing into ￥1,234.5 changes only what was typed: the .5 the yen cannot hold stays.
+	/// </summary>
+	[Fact]
+	public void Typing_IntoMoreDecimalsThanTheCurrency_KeepsThem() {
+		Decimal? value = 1234.5m;
+		var cut = Render(@<BuiFormMoney @bind-Value="value" Culture="ja-JP" />);
+
+		cut.Find("input").Input("￥11,234.5");
+		cut.Find("input").Change("￥11,234.5");
+
+		Assert.Equal(11234.5m, value);
+		Assert.Equal("￥11,234.5", cut.Find("input").GetAttribute("value"));
 	}
 }
