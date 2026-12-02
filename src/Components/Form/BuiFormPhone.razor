@@ -5,7 +5,7 @@
 {
 	<div class="input-group">
 		<BuiDropdown>
-			<BuiDropdownToggle Variant="Variant.Secondary" Outline="true" Class="rounded-end-0" Disabled="@Disabled">
+			<BuiDropdownToggle Variant="Variant.Secondary" Class="rounded-end-0" Disabled="@Disabled">
 				@(Selected is null ? "🌐" : $"{Selected.Flag} +{Selected.Code}")
 			</BuiDropdownToggle>
 			<BuiDropdownMenu Style="max-height: 20rem; overflow-y: auto">
