@@ -195,7 +195,7 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 				"""
 				async ([options, text]) => {
 					const { createMask } = await import('/_blazorify/bootstrap/masking.js');
-					const mask = createMask(JSON.parse(options));
+					const mask = await createMask(JSON.parse(options));
 					const entry = mask.read(text);
 					return [entry, mask.write(entry)];
 				}

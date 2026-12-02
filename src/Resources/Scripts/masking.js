@@ -313,7 +313,192 @@ class NumberMask {
 	}
 }
 
-export const createMask = (options) => {
+// Every country's phone formats, from Google's libphonenumber; fetched once, by the first phone field.
+let phones = null;
+
+const loadPhones = () => {
+	phones ??= fetch(new URL('./phone-metadata.json', import.meta.url)).then(response => response.json()).then(data => data.territories);
+	return phones;
+};
+
+const startsWith = (text, pattern) => new RegExp(`^(?:${pattern})`).exec(text);
+const matchesAll = (text, pattern) => new RegExp(`^(?:${pattern})$`).test(text);
+
+// No calling code begins another, so the first one found is the only one.
+const findByCode = (territories, digits) => {
+	for (let length = 1; length <= Math.min(3, digits.length); length++) {
+		const code = digits.slice(0, length);
+		const sharing = territories.filter(territory => territory.code === code);
+
+		if (sharing.length > 0) {
+			const number = digits.slice(length);
+			const territory = sharing.find(territory => territory.leading && startsWith(number, territory.leading))
+				?? sharing.find(territory => territory.detect && matchesAll(number, territory.detect))
+				?? sharing.find(territory => territory.main)
+				?? sharing[0];
+
+			return { territory, number };
+		}
+	}
+
+	return null;
+};
+
+const writePhone = (territories, territory, number, international, codeEntered) => {
+	let text = '';
+	const entered = [];
+
+	if (international) {
+		text = `+${territory.code} `;
+		entered.push(codeEntered, ...characters(territory.code).map(() => codeEntered), false);
+	}
+
+	const formats = (territory.formats ?? territories.find(other => other.code === territory.code && other.main)?.formats ?? [])
+		.filter(format => !international || format.intl !== 'NA')
+		.filter(format => !format.leading || startsWith(number, format.leading));
+
+	let chosen = formats.find(format => matchesAll(number, format.pattern));
+	let slots = chosen ? new RegExp(`^(?:${chosen.pattern})$`).exec(number) : null;
+
+	// A number still being typed takes the first format long enough to hold it, filled as far as it goes.
+	if (!chosen) {
+		for (const format of formats) {
+			const template = startsWith('999999999999999', format.pattern.replace(/\[[^\]]*\]/g, '\\d'));
+
+			if (template && template[0].length >= number.length) {
+				chosen = format;
+				slots = template;
+				break;
+			}
+		}
+	}
+
+	if (!chosen || number === '') {
+		return { text: text + number, entered: [...entered, ...characters(number).map(() => true)] };
+	}
+
+	let pattern = international ? chosen.intl ?? chosen.format : chosen.format;
+
+	if (!international && chosen.rule) {
+		pattern = pattern.replace('$1', chosen.rule.replace('$FG', '$1'));
+	}
+
+	let used = 0;
+	let last = text.length;
+
+	for (let index = 0; index < pattern.length && used < number.length; index++) {
+		if (pattern[index] === '$' && isDigit(pattern[index + 1] ?? '')) {
+			const take = Math.min((slots[Number(pattern[index + 1])] ?? '').length, number.length - used);
+
+			text += number.slice(used, used + take);
+			entered.push(...Array(take).fill(true));
+			used += take;
+			last = text.length;
+			index++;
+		} else {
+			text += pattern[index];
+			entered.push(false);
+		}
+	}
+
+	// The format's characters after the last digit typed wait for the next one.
+	return { text: text.slice(0, last), entered: entered.slice(0, last) };
+};
+
+// With a country, the entry is the national number, and the national prefix or "+" and calling code are the
+// mask's. A number typed with "+" is the visitor's own, written the way its calling code's country writes it.
+class PhoneMask {
+	static maxDigits = 17;
+
+	constructor(options, territories) {
+		this.territories = territories;
+		this.territory = territories.find(territory => territory.id === options.country) ?? null;
+		this.international = options.international;
+	}
+
+	read(text) {
+		const digits = characters(text).filter(isDigit).slice(0, PhoneMask.maxDigits).join('');
+
+		if (text.trimStart().startsWith('+')) {
+			// Only the field's own "+373 " is the mask's; any other code was typed.
+			return this.territory && this.international && digits.startsWith(this.territory.code)
+				? digits.slice(this.territory.code.length)
+				: `+${digits}`;
+		}
+
+		const prefix = this.territory?.prefixForParsing ?? this.territory?.prefix;
+		const found = prefix ? startsWith(digits, prefix) : null;
+
+		return found && found[0].length > 0 ? digits.slice(found[0].length) : digits;
+	}
+
+	render(entry) {
+		if (entry === '') {
+			return { text: '', entered: [] };
+		}
+
+		if (entry[0] === '+') {
+			const found = findByCode(this.territories, entry.slice(1));
+
+			return found && found.number !== ''
+				? writePhone(this.territories, found.territory, found.number, true, true)
+				: { text: entry, entered: characters(entry).map(() => true) };
+		}
+
+		return this.territory
+			? writePhone(this.territories, this.territory, entry, this.international, false)
+			: { text: entry, entered: characters(entry).map(() => true) };
+	}
+
+	write(entry) {
+		return this.render(entry).text;
+	}
+
+	entered(text) {
+		return this.render(this.read(text)).entered;
+	}
+
+	insert(before, inserted, after) {
+		const keys = inserted.length > 1 ? characters(this.read(inserted)) : [inserted];
+		const prefix = this.territory && !this.international ? this.territory.prefix : null;
+		let left = before;
+
+		for (const key of keys) {
+			const count = characters(left + after).filter(isDigit).length;
+
+			if (key === '+') {
+				if (left === '' && !after.startsWith('+')) {
+					left = '+';
+				}
+			} else if (isDigit(key) && count < PhoneMask.maxDigits) {
+				// The national prefix is the mask's: typed first, it is already shown.
+				if (!(left === '' && after === '' && key === prefix)) {
+					left += key;
+				}
+			}
+		}
+
+		return { entry: left + after, caret: left.length };
+	}
+
+	remove(before, after) {
+		return { entry: before + after, caret: before.length };
+	}
+
+	rejoin(entry, left, right) {
+		return [left, right];
+	}
+
+	isZero() {
+		return false;
+	}
+}
+
+export const createMask = async (options) => {
+	if (options.kind === 'phone') {
+		return new PhoneMask(options, await loadPhones());
+	}
+
 	return options.kind === 'number' ? new NumberMask(options) : new PatternMask(options);
 };
 
@@ -359,8 +544,8 @@ export const edit = (mask, previous, current, caret, inputType) => {
 	return { text, caret: position };
 };
 
-export const attach = (element, options) => {
-	let mask = createMask(JSON.parse(options));
+export const attach = async (element, options) => {
+	let mask = await createMask(JSON.parse(options));
 	let previous = element.value;
 	let focused = false;
 	let composing = false;
@@ -421,8 +606,8 @@ export const attach = (element, options) => {
 	});
 
 	return {
-		update: (newOptions) => {
-			mask = createMask(JSON.parse(newOptions));
+		update: async (newOptions) => {
+			mask = await createMask(JSON.parse(newOptions));
 			previous = element.value;
 		},
 		dispose: () => controller.abort(),
