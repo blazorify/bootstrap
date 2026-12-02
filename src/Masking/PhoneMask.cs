@@ -16,15 +16,24 @@ internal sealed class PhoneMask : IMask {
 
 	private readonly Phones.Territory? territory;
 	private readonly Boolean international;
+	private readonly PatternMask? pattern;
 
-	public PhoneMask(String? country, PhoneFormat format) {
+	/// <param name="country">The ISO 3166 code of the country, or <c>null</c> while it is unknown.</param>
+	/// <param name="format">Whether a number of that country is written the national way or with its calling code.</param>
+	/// <param name="pattern">A developer's own pattern to show instead of the country's format.</param>
+	public PhoneMask(String? country, PhoneFormat format, String? pattern = null) {
 		this.territory = Phones.Find(country);
 		this.international = format == PhoneFormat.International;
+		this.pattern = String.IsNullOrEmpty(pattern) ? null : new PatternMask(pattern);
 	}
 
 	/// <inheritdoc />
 	public Object Options {
 		get {
+			if (this.pattern is not null) {
+				return this.pattern.Options;
+			}
+
 			return new {
 				kind = "phone",
 				country = this.territory?.ID,
@@ -35,6 +44,10 @@ internal sealed class PhoneMask : IMask {
 
 	/// <inheritdoc />
 	public String Read(String text) {
+		if (this.pattern is not null) {
+			return this.pattern.Read(text);
+		}
+
 		var digits = new String(text.Where(Char.IsAsciiDigit).Take(MaxDigits).ToArray());
 
 		if (text.TrimStart().StartsWith('+')) {
@@ -60,6 +73,10 @@ internal sealed class PhoneMask : IMask {
 
 	/// <inheritdoc />
 	public String Write(String entry) {
+		if (this.pattern is not null) {
+			return this.pattern.Write(entry);
+		}
+
 		return this.Render(entry).Text;
 	}
 
@@ -97,6 +114,12 @@ internal sealed class PhoneMask : IMask {
 	public String FromValue(Object? value) {
 		var text = value?.ToString() ?? String.Empty;
 
+		if (this.pattern is not null) {
+			var plain = this.Plain();
+
+			return this.pattern.Read(plain.Write(plain.FromValue(value)));
+		}
+
 		if (this.territory is not null && text.StartsWith('+')) {
 			var digits = new String(text.Where(Char.IsAsciiDigit).ToArray());
 
@@ -110,6 +133,10 @@ internal sealed class PhoneMask : IMask {
 
 	/// <inheritdoc />
 	public Boolean TryGetValue<TValue>(String entry, out TValue? value) {
+		if (this.pattern is not null) {
+			return this.Plain().TryGetValue(this.Plain().Read(entry), out value);
+		}
+
 		var number = entry.Length == 0 ? null
 			: entry[0] == '+' || this.territory is null ? entry
 			: $"+{this.territory.Code}{entry}";
@@ -121,6 +148,20 @@ internal sealed class PhoneMask : IMask {
 	/// Everything known about the number a text holds.
 	/// </summary>
 	public PhoneNumber Describe(String text) {
+		if (this.pattern is not null) {
+			var plain = this.Plain().Describe(this.pattern.Read(text));
+
+			return new PhoneNumber {
+				Typed = plain.Typed,
+				Formatted = text,
+				National = plain.National,
+				International = plain.International,
+				E164 = plain.E164,
+				Country = plain.Country,
+				IsValid = plain.IsValid,
+			};
+		}
+
 		var entry = this.Read(text);
 		var found = entry.StartsWith('+') ? Phones.FindByCode(entry[1..])
 			: this.territory is not null ? (this.territory, entry)
@@ -144,5 +185,12 @@ internal sealed class PhoneMask : IMask {
 			Country = number.Territory.ID,
 			IsValid = Phones.IsValid(number.Territory, number.Number),
 		};
+	}
+
+	/// <summary>
+	/// This mask without the developer's pattern, which still reads and describes the number.
+	/// </summary>
+	private PhoneMask Plain() {
+		return new PhoneMask(this.territory?.ID, this.international ? PhoneFormat.International : PhoneFormat.National);
 	}
 }

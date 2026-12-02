@@ -460,7 +460,6 @@ class PhoneMask {
 
 	insert(before, inserted, after) {
 		const keys = inserted.length > 1 ? characters(this.read(inserted)) : [inserted];
-		const prefix = this.territory && !this.international ? this.territory.prefix : null;
 		let left = before;
 
 		for (const key of keys) {
@@ -471,10 +470,7 @@ class PhoneMask {
 					left = '+';
 				}
 			} else if (isDigit(key) && count < PhoneMask.maxDigits) {
-				// The national prefix is the mask's: typed first, it is already shown.
-				if (!(left === '' && after === '' && key === prefix)) {
-					left += key;
-				}
+				left += key;
 			}
 		}
 
