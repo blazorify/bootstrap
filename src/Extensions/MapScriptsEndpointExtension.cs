@@ -13,6 +13,7 @@ namespace Microsoft.AspNetCore.Builder {
 		private static readonly Dictionary<String, String> scripts = new(StringComparer.OrdinalIgnoreCase) {
 			{ "/_blazorify/bootstrap/scripts.js", "Blazorify.Bootstrap.Resources.Scripts.scripts.js" },
 			{ "/_blazorify/bootstrap/color-mode.js", "Blazorify.Bootstrap.Resources.Scripts.colorMode.js" },
+			{ "/_blazorify/bootstrap/masking.js", "Blazorify.Bootstrap.Resources.Scripts.masking.js" },
 		};
 
 		/// <summary>
@@ -25,8 +26,9 @@ namespace Microsoft.AspNetCore.Builder {
 		/// Returns the configured <see cref="IApplicationBuilder"/> to allow for further method chaining.
 		/// </returns>
 		/// <remarks>
-		/// This middleware intercepts requests to <c>/_blazorify/bootstrap/scripts.js</c> (component helpers)
-		/// and <c>/_blazorify/bootstrap/color-mode.js</c> (color mode startup script, meant for <c>&lt;head&gt;</c>)
+		/// This middleware intercepts requests to <c>/_blazorify/bootstrap/scripts.js</c> (component helpers),
+		/// <c>/_blazorify/bootstrap/color-mode.js</c> (color mode startup script, meant for <c>&lt;head&gt;</c>)
+		/// and <c>/_blazorify/bootstrap/masking.js</c> (loaded by the masked inputs themselves)
 		/// and serves the embedded JavaScript resources from the executing assembly.
 		/// If an error occurs while retrieving the resource, a 500 Internal Server Error response is returned.
 		/// </remarks>

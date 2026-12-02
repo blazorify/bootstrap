@@ -2,14 +2,16 @@
 @inherits BuiMaskedInputComponentBase<String>
 
 <input type="text"
+	   @ref="InputElement"
 	   class="form-control @ClassList"
 	   data-bs-theme="@ThemeAttribute"
 	   style="@Style"
 	   id="@ID"
 	   name="@Name"
 	   placeholder="@Placeholder"
-	   value="@MaskedValue"
 	   disabled="@Disabled"
 	   autofocus="@AutoFocus"
-	   @onchange="(async (args) => await HandleChange(args))"
-	   @oninput="(async (args) => await HandleInput(args))" />
+	   @bind:get="Text"
+	   @bind:set="HandleText"
+	   @bind:event="oninput"
+	   @onchange="HandleChange" />
