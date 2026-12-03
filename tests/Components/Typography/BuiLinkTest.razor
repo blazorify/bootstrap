@@ -1,0 +1,36 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// A link with a variant looks like Bootstrap's button. Without .btn, Variant="Variant.Primary" rendered a plain link.
+	/// </summary>
+	[Fact]
+	public void AVariant_MakesALinkButton() {
+		var cut = Render(@<BuiLink Href="/docs" Variant="Variant.Primary">Docs</BuiLink>);
+
+		var classes = cut.Find("a").ClassList;
+
+		Assert.Contains("btn", classes);
+		Assert.Contains("btn-primary", classes);
+	}
+
+	[Fact]
+	public void NoVariant_IsAPlainLink() {
+		var cut = Render(@<BuiLink Href="/docs">Docs</BuiLink>);
+
+		Assert.DoesNotContain("btn", cut.Find("a").ClassList);
+	}
+
+	[Fact]
+	public void Disabled_DoesNotFire() {
+		var clicked = false;
+		var cut = Render(@<BuiLink Href="/docs" Disabled="true" OnClick="() => clicked = true">Docs</BuiLink>);
+
+		cut.Find("a").Click();
+
+		Assert.False(clicked);
+		Assert.Equal("true", cut.Find("a").GetAttribute("aria-disabled"));
+	}
+}

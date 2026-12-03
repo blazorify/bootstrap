@@ -1,0 +1,60 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public InputAttributesTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// ReadOnly and Required reach the element of every text input. They were parameters that no template rendered.
+	/// </summary>
+	[Fact]
+	public void ReadOnlyAndRequired_ReachTextInputs() {
+		var cut = Render(
+			@<div>
+				<BuiFormInputText T="String" ReadOnly="true" Required="true" />
+				<BuiFormInputPassword T="String" ReadOnly="true" Required="true" />
+				<BuiFormNumeric T="Int32" ReadOnly="true" Required="true" />
+				<BuiFormMoney T="Decimal?" ReadOnly="true" Required="true" />
+				<BuiFormTextArea ReadOnly="true" Required="true" />
+			</div>
+		);
+
+		var fields = cut.FindAll("input, textarea");
+
+		Assert.Equal(5, fields.Count);
+		Assert.All(fields, field => Assert.True(field.HasAttribute("readonly"), field.OuterHtml));
+		Assert.All(fields, field => Assert.True(field.HasAttribute("required"), field.OuterHtml));
+	}
+
+	/// <summary>
+	/// Required reaches a select, a checkbox and a switch. ReadOnly does not apply to them in HTML.
+	/// </summary>
+	[Fact]
+	public void Required_ReachesChoices() {
+		var cut = Render(
+			@<div>
+				<BuiFormSelect T="String" Required="true" />
+				<BuiFormCheckBox Required="true" />
+				<BuiFormSwitch Required="true" />
+			</div>
+		);
+
+		var fields = cut.FindAll("select, input");
+
+		Assert.Equal(3, fields.Count);
+		Assert.All(fields, field => Assert.True(field.HasAttribute("required"), field.OuterHtml));
+	}
+
+	/// <summary>
+	/// A disabled text area is disabled. Its template had no disabled attribute.
+	/// </summary>
+	[Fact]
+	public void Disabled_ReachesTheTextArea() {
+		var cut = Render(@<BuiFormTextArea Disabled="true" />);
+
+		Assert.True(cut.Find("textarea").HasAttribute("disabled"));
+	}
+}

@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiButton
 
-<a class="@ClassList" data-bs-theme="@ThemeAttribute" style="@Style" href="@Href" @onclick="OnClick" target="@Target" rel="@Rel" role="button">
+<a class='@(Variant == Variant.None ? null : "btn") @ClassList' data-bs-theme="@ThemeAttribute" style="@Style" href="@Href" @onclick="HandleClick" target="@Target" rel="@Rel" aria-disabled='@(Disabled ? "true" : null)'>
 	@ChildContent
 </a>
