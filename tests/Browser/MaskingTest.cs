@@ -72,13 +72,13 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	[InlineData("de", "5{End}{Backspace}", "|", "null")]
 	[InlineData("de", "12{End}3", "123| €", "123")]
 	[InlineData("zero", "12", "$12|", "12")]
-	[InlineData("phone", "5551234567", "(555) 123-4567|", "5551234567")]
-	[InlineData("phone", "(555) 123-4567", "(555) 123-4567|", "5551234567")]
-	[InlineData("phone", "55512345678", "(555) 123-4567|", "5551234567")]
-	[InlineData("phone", "5551{Backspace}", "(555|", "555")]
-	[InlineData("phone", "5551234567{Home}{ArrowRight}{ArrowRight}{Delete}", "(5|51) 234-567", "551234567")]
-	[InlineData("phone", "555123{Home}{ArrowRight}{ArrowRight}{ArrowRight}9", "(559|) 512-3", "5595123")]
-	[InlineData("phone", "5551234567{Home}{ArrowRight}9", "(|555) 123-4567", "5551234567")]
+	[InlineData("phone", "5551234567", "(555) 123-4567|", "+15551234567")]
+	[InlineData("phone", "(555) 123-4567", "(555) 123-4567|", "+15551234567")]
+	[InlineData("phone", "55512345678", "(555) 123-4567|", "+15551234567")]
+	[InlineData("phone", "5551{Backspace}", "(555|", "+1555")]
+	[InlineData("phone", "5551234567{Home}{ArrowRight}{ArrowRight}{Delete}", "(5|51) 234-567", "+1551234567")]
+	[InlineData("phone", "555123{Home}{ArrowRight}{ArrowRight}{ArrowRight}9", "(559|) 512-3", "+15595123")]
+	[InlineData("phone", "5551234567{Home}{ArrowRight}9", "(|555) 123-4567", "+15551234567")]
 	[InlineData("code", "abc123", "abc-123|", "abc123")]
 	[InlineData("code", "1a2b3c4", "abc-4|", "abc4")]
 	public async Task Typing_KeepsTheCaret(String id, String keys, String shown, String value) {
@@ -101,7 +101,7 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	[InlineData("us", "$ 1,234", "$1,234|", "1234")]
 	[InlineData("de", "1234.56", "1.234,56| €", "1234.56")]
 	[InlineData("de", "1.234", "1.234| €", "1234")]
-	[InlineData("phone", "555-123-4567", "(555) 123-4567|", "5551234567")]
+	[InlineData("phone", "555-123-4567", "(555) 123-4567|", "+15551234567")]
 	[InlineData("code", "abc-123", "abc-123|", "abc123")]
 	[InlineData("intl", "+1 555 123 4567", "+1 (555) 123-4567|", "5551234567")]
 	public async Task Pasting_KeepsTheEntry(String id, String text, String shown, String value) {
@@ -110,6 +110,45 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 
 		Assert.Equal(shown, await this.Shown(id));
 		await Assertions.Expect(this.page.Locator($"#{id}-value")).ToHaveTextAsync(value);
+	}
+
+	/// <summary>
+	/// A Moldovan number typed the way Moldovans dial it is written with Google's grouping and bound in E.164.
+	/// </summary>
+	[Fact]
+	public async Task Typing_ANationalNumber_FormatsItTheCountrysWay() {
+		await this.Press("md", "069123456");
+
+		Assert.Equal("0691 23 456|", await this.Shown("md"));
+		await Assertions.Expect(this.page.Locator("#md-value")).ToHaveTextAsync("+37369123456");
+	}
+
+	/// <summary>
+	/// A visitor whose country is unknown types +373, and the picker follows to Moldova.
+	/// </summary>
+	[Fact]
+	public async Task Typing_ACallingCode_PicksTheCountry() {
+		await this.Press("anywhere", "+37369123456");
+
+		Assert.Equal("+373 691 23 456|", await this.Shown("anywhere"));
+		await Assertions.Expect(this.page.Locator("#anywhere-value")).ToHaveTextAsync("+37369123456");
+		await Assertions.Expect(this.page.Locator("#anywhere-country")).ToHaveTextAsync("MD");
+		await Assertions.Expect(this.page.Locator(".input-group .dropdown-toggle")).ToContainTextAsync("+373");
+	}
+
+	/// <summary>
+	/// Picking Romania from the list makes the number typed after it Romanian.
+	/// </summary>
+	[Fact]
+	public async Task PickingACountry_FormatsTheNumberThatWay() {
+		await this.page.Locator(".input-group .dropdown-toggle").ClickAsync();
+		await this.page.Locator(".dropdown-item", new PageLocatorOptions { HasText = "+40" }).First.ClickAsync();
+		await Assertions.Expect(this.page.Locator("#anywhere-country")).ToHaveTextAsync("RO");
+
+		await this.Press("anywhere", "0712345678");
+
+		Assert.Equal("0712 345 678|", await this.Shown("anywhere"));
+		await Assertions.Expect(this.page.Locator("#anywhere-value")).ToHaveTextAsync("+40712345678");
 	}
 
 	/// <summary>
@@ -195,7 +234,7 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 				"""
 				async ([options, text]) => {
 					const { createMask } = await import('/_blazorify/bootstrap/masking.js');
-					const mask = createMask(JSON.parse(options));
+					const mask = await createMask(JSON.parse(options));
 					const entry = mask.read(text);
 					return [entry, mask.write(entry)];
 				}

@@ -14,6 +14,7 @@ namespace Microsoft.AspNetCore.Builder {
 			{ "/_blazorify/bootstrap/scripts.js", "Blazorify.Bootstrap.Resources.Scripts.scripts.js" },
 			{ "/_blazorify/bootstrap/color-mode.js", "Blazorify.Bootstrap.Resources.Scripts.colorMode.js" },
 			{ "/_blazorify/bootstrap/masking.js", "Blazorify.Bootstrap.Resources.Scripts.masking.js" },
+			{ "/_blazorify/bootstrap/phone-metadata.json", "Blazorify.Bootstrap.Resources.Phone.phone-metadata.json" },
 		};
 
 		/// <summary>
@@ -28,8 +29,9 @@ namespace Microsoft.AspNetCore.Builder {
 		/// <remarks>
 		/// This middleware intercepts requests to <c>/_blazorify/bootstrap/scripts.js</c> (component helpers),
 		/// <c>/_blazorify/bootstrap/color-mode.js</c> (color mode startup script, meant for <c>&lt;head&gt;</c>)
-		/// and <c>/_blazorify/bootstrap/masking.js</c> (loaded by the masked inputs themselves)
-		/// and serves the embedded JavaScript resources from the executing assembly.
+		/// and <c>/_blazorify/bootstrap/masking.js</c> (loaded by the masked inputs themselves), and
+		/// <c>/_blazorify/bootstrap/phone-metadata.json</c> (the phone formats, fetched by the first phone field),
+		/// and serves the embedded resources from the executing assembly.
 		/// If an error occurs while retrieving the resource, a 500 Internal Server Error response is returned.
 		/// </remarks>
 		public static IApplicationBuilder MapScriptsEndpoint(this IApplicationBuilder app) {
@@ -46,7 +48,7 @@ namespace Microsoft.AspNetCore.Builder {
 						var scriptContent = Assembly.GetExecutingAssembly().GetResourceAsText(resourceName);
 
 						context.Response.StatusCode = StatusCodes.Status200OK;
-						context.Response.Headers["Content-Type"] = "text/javascript";
+						context.Response.Headers["Content-Type"] = path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? "application/json" : "text/javascript";
 
 						await context.Response.WriteAsync(scriptContent);
 					} catch (Exception ex) {
