@@ -1,0 +1,23 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Links and nav items are announced as what they are. They rendered role="button", which tells a screen reader
+	/// a link is a button.
+	/// </summary>
+	[Fact]
+	public void Links_AreNotButtons() {
+		var cut = Render(
+			@<div>
+				<BuiLink Href="/a">A</BuiLink>
+				<BuiNavItem><BuiNavLink Href="/b">B</BuiNavLink></BuiNavItem>
+				<BuiBreadcrumbItem Href="/c">C</BuiBreadcrumbItem>
+				<BuiCardLink Href="/d">D</BuiCardLink>
+			</div>
+		);
+
+		Assert.Empty(cut.FindAll("[role=button]"));
+	}
+}

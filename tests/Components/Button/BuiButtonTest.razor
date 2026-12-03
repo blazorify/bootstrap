@@ -1,0 +1,47 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Outline="true" with a variant gives Bootstrap's outline button. It used to change nothing, so Website passed
+	/// btn-outline-* through Class.
+	/// </summary>
+	[Fact]
+	public void Outline_OutlinesTheVariant() {
+		var cut = Render(@<BuiButton Variant="Variant.Primary" Outline="true">Save</BuiButton>);
+
+		var classes = cut.Find("button").ClassList;
+
+		Assert.Contains("btn-outline-primary", classes);
+		Assert.DoesNotContain("btn-primary", classes);
+	}
+
+	[Fact]
+	public void Outline_TurnedOff_GivesTheSolidVariant() {
+		var cut = Render<BuiButton>(p => p.Add(c => c.Variant, Variant.Danger).Add(c => c.Outline, true));
+
+		cut.Render(p => p.Add(c => c.Variant, Variant.Danger).Add(c => c.Outline, false));
+
+		var classes = cut.Find("button").ClassList;
+
+		Assert.Contains("btn-danger", classes);
+		Assert.DoesNotContain("btn-outline-danger", classes);
+	}
+
+	/// <summary>
+	/// A disabled button is disabled for the browser too, so it can't be focused or submit a form, and its OnClick doesn't fire.
+	/// It used to get only the .disabled class.
+	/// </summary>
+	[Fact]
+	public void Disabled_DisablesTheButton() {
+		var clicked = false;
+		var cut = Render(@<BuiButton Disabled="true" OnClick="() => clicked = true">Save</BuiButton>);
+
+		Assert.True(cut.Find("button").HasAttribute("disabled"));
+
+		cut.Find("button").Click();
+
+		Assert.False(clicked);
+	}
+}

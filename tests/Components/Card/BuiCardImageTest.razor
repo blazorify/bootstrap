@@ -1,0 +1,21 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Placement gives the image Bootstrap's card-img-top or card-img-bottom, and Class lands on the image.
+	/// Placement did nothing and Class went to a picture wrapper, so the image's corners were not rounded.
+	/// </summary>
+	[Theory]
+	[InlineData(Placement.Top, "card-img-top")]
+	[InlineData(Placement.Bottom, "card-img-bottom")]
+	public void Placement_PlacesTheImage(Placement placement, String expected) {
+		var cut = Render(@<BuiCardImage Source="/a.png" Alt="A" Placement="placement" Class="shadow" />);
+
+		var classes = cut.Find("img").ClassList;
+
+		Assert.Contains(expected, classes);
+		Assert.Contains("shadow", classes);
+	}
+}

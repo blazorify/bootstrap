@@ -1,17 +1,56 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiMaskedInputComponentBase<String>
 
-<input type="text"
-	   @ref="InputElement"
-	   class="form-control @ClassList"
-	   data-bs-theme="@ThemeAttribute"
-	   style="@Style"
-	   id="@ID"
-	   name="@Name"
-	   placeholder="@Placeholder"
-	   disabled="@Disabled"
-	   autofocus="@AutoFocus"
-	   @bind:get="Text"
-	   @bind:set="HandleText"
-	   @bind:event="oninput"
-	   @onchange="HandleChange" />
+@if (CountryPicker)
+{
+	<div class="input-group">
+		<BuiDropdown>
+			<BuiDropdownToggle Variant="Variant.Secondary" Class="rounded-end-0" Disabled="@Disabled">
+				@(Selected is null ? "🌐" : $"{Selected.Flag} +{Selected.Code}")
+			</BuiDropdownToggle>
+			<BuiDropdownMenu Style="max-height: 20rem; overflow-y: auto">
+				@foreach (var choice in Choices)
+				{
+					<BuiDropdownMenuItem OnClick="() => Pick(choice.ID)">
+						@choice.Flag @choice.Name <span class="text-body-secondary">+@choice.Code</span>
+					</BuiDropdownMenuItem>
+				}
+			</BuiDropdownMenu>
+		</BuiDropdown>
+		<input type="tel"
+			   @ref="InputElement"
+			   class="form-control @ClassList"
+			   data-bs-theme="@ThemeAttribute"
+			   style="@Style"
+			   id="@ID"
+			   name="@Name"
+			   placeholder="@Placeholder"
+			   disabled="@Disabled"
+			   readonly="@ReadOnly"
+			   required="@Required"
+			   autofocus="@AutoFocus"
+			   @bind:get="Text"
+			   @bind:set="HandleText"
+			   @bind:event="oninput"
+			   @onchange="HandleChange" />
+	</div>
+}
+else
+{
+	<input type="tel"
+		   @ref="InputElement"
+		   class="form-control @ClassList"
+		   data-bs-theme="@ThemeAttribute"
+		   style="@Style"
+		   id="@ID"
+		   name="@Name"
+		   placeholder="@Placeholder"
+		   disabled="@Disabled"
+		   readonly="@ReadOnly"
+		   required="@Required"
+		   autofocus="@AutoFocus"
+		   @bind:get="Text"
+		   @bind:set="HandleText"
+		   @bind:event="oninput"
+		   @onchange="HandleChange" />
+}

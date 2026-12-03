@@ -47,6 +47,8 @@
     <EmbeddedResource Include="Resources/bootstrap/**/*.scss" />
     <EmbeddedResource Include="Resources/Scripts/**/*.js" />
     <EmbeddedResource Include="Resources/index.scss" />
+    <EmbeddedResource Include="Resources/Phone/phone-metadata.json" />
+    <None Include="Resources/Phone/LICENSE-libphonenumber.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

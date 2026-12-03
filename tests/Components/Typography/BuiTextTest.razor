@@ -1,0 +1,27 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Tag chooses the element. It was ignored and every BuiText was a div, so Website wrote its headings by hand.
+	/// </summary>
+	[Theory]
+	[InlineData("h1")]
+	[InlineData("span")]
+	public void Tag_ChoosesTheElement(String tag) {
+		var cut = Render(@<BuiText Tag="@tag" Class="lead">Hello</BuiText>);
+
+		var element = cut.Find(tag);
+
+		Assert.Equal("Hello", element.TextContent.Trim());
+		Assert.Contains("lead", element.ClassList);
+	}
+
+	[Fact]
+	public void NoTag_IsAParagraph() {
+		var cut = Render(@<BuiText>Hello</BuiText>);
+
+		Assert.Equal("P", cut.Find("*").TagName);
+	}
+}

@@ -5,9 +5,11 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Blazorify.Bootstrap {
 	public partial class BuiImage : BuiContentComponentBase {
-		private Boolean isLoading = true;
-		private Boolean hasLoadingError = false;
 		private String? source = String.Empty;
+
+		protected Boolean IsLoading { get; private set; } = true;
+
+		protected Boolean HasLoadingError { get; private set; } = false;
 
 		[Parameter]
 		[EditorRequired]
@@ -33,25 +35,25 @@ namespace Blazorify.Bootstrap {
 
 			// Check if source has been changed
 			if (this.source != this.Source) {
-				this.isLoading = true;
-				this.hasLoadingError = false;
+				this.IsLoading = true;
+				this.HasLoadingError = false;
 			}
 
 			this.source = this.Source;
 		}
 
 		// TODO: Handle loadstart and loadend
-		private async Task HandleLoad(ProgressEventArgs e) {
-			this.isLoading = false;
+		protected async Task HandleLoad(ProgressEventArgs e) {
+			this.IsLoading = false;
 
 			if (this.OnLoad != null) {
 				await this.OnLoad.Invoke(e);
 			}
 		}
 
-		private async Task HandleError(ErrorEventArgs e) {
-			this.hasLoadingError = true;
-			this.isLoading = false;
+		protected async Task HandleError(ErrorEventArgs e) {
+			this.HasLoadingError = true;
+			this.IsLoading = false;
 
 			if (this.OnError != null) {
 				await this.OnError.Invoke(e);
