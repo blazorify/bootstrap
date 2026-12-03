@@ -57,6 +57,23 @@ public static class MaskCases {
 		("money:en-US:JPY", "1234.56", "1234", null!),
 		("money:en-US:XTS", "5", "5", "XTS 5"),
 		("money:", "5.5", "5.5", "5.5"),
+		("phone:MD", "", "", ""),
+		("phone:MD", "6", "6", "06"),
+		("phone:MD", "69123456", "69123456", "0691 23 456"),
+		("phone:MD", "069123456", "69123456", "0691 23 456"),
+		("phone:MD", "0691 23 456", "69123456", "0691 23 456"),
+		("phone:MD", "+373 691 23 456", "+37369123456", "+373 691 23 456"),
+		("phone:MD", "+40 712 345 678", "+40712345678", "+40 712 345 678"),
+		("phone:MD:international", "69123456", "69123456", "+373 691 23 456"),
+		("phone:MD:international", "+373 691 23 456", "69123456", "+373 691 23 456"),
+		("phone:US", "5551234567", "5551234567", "(555) 123-4567"),
+		("phone:US", "555123", "555123", "555-123"),
+		("phone:GB", "02079460958", "2079460958", "020 7946 0958"),
+		("phone:DE", "030123456", "30123456", "030 123456"),
+		("phone:", "+", "+", "+"),
+		("phone:", "+37369123456", "+37369123456", "+373 691 23 456"),
+		("phone:", "+1 416 555 0123", "+14165550123", "+1 416-555-0123"),
+		("phone:", "069123456", "069123456", "069123456"),
 	];
 
 	public static IEnumerable<Object?[]> Data() {
@@ -64,11 +81,15 @@ public static class MaskCases {
 	}
 
 	internal static IMask Create(String mask) {
+		var parts = mask.Split(':');
+
+		if (parts[0] == "phone") {
+			return new PhoneMask(parts[1].Length == 0 ? null : parts[1], parts.ElementAtOrDefault(2) == "international" ? PhoneFormat.International : PhoneFormat.National);
+		}
+
 		if (mask.StartsWith("money:", StringComparison.Ordinal) == false) {
 			return new PatternMask(mask);
 		}
-
-		var parts = mask.Split(':');
 
 		return NumberMask.ForMoney(CultureInfo.GetCultureInfo(parts[1]), parts.ElementAtOrDefault(2), typeof(Decimal?));
 	}
