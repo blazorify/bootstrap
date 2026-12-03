@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -15,11 +14,7 @@ namespace Blazorify.Bootstrap {
 		public String? ID { get; set; }
 
 		[Parameter]
-		[SuppressMessage("Usage", "BL0007:Component parameters should be auto properties")]
-		public String? Class {
-			get => this.ClassList;
-			set => this.ClassList = new CssClass(value);
-		}
+		public String? Class { get; set; }
 
 		[Parameter]
 		public String? Style { get; set; }
@@ -72,6 +67,10 @@ namespace Blazorify.Bootstrap {
 		}
 
 		protected async Task ApplyBindClassAttributes() {
+			// Rebuilt from the caller's classes each time, so a bound class never removes one the caller added
+			// and a parameter that changes leaves nothing behind.
+			this.ClassList = new CssClass(this.Class);
+
 			var properties = this.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
 			foreach (var property in properties) {

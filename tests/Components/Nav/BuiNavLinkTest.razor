@@ -1,0 +1,87 @@
+@using System
+@using System.Reflection
+@using Microsoft.AspNetCore.Components
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// A class the caller passes stays, whatever the bound parameters say. Class="active" on a nav link and
+	/// Class="btn-primary" on a link were stripped, because Active and Variant were not set.
+	/// </summary>
+	[Fact]
+	public void TheCallersClasses_Stay() {
+		var cut = Render(
+			@<div>
+				<BuiNavLink Class="active">Tab</BuiNavLink>
+				<BuiLink Href="/docs" Class="btn btn-primary">Docs</BuiLink>
+			</div>
+		);
+
+		Assert.Contains("active", cut.Find(".nav-link").ClassList);
+		Assert.Contains("btn-primary", cut.Find("a[href='/docs']").ClassList);
+	}
+
+	/// <summary>
+	/// Active marks a link active even when it has an Href for another page. The URL check overwrote it on every
+	/// render, so an in-page tab with an Href could not be shown as the current one.
+	/// </summary>
+	[Fact]
+	public void Active_MarksALinkToAnotherPage() {
+		var cut = Render(@<BuiNavLink Href="/other" Active="true">Other</BuiNavLink>);
+
+		Assert.Contains("active", cut.Find("a").ClassList);
+	}
+
+	/// <summary>
+	/// A link is active on its own page, and stops being active once the visitor leaves it.
+	/// </summary>
+	[Fact]
+	public void Navigating_MovesTheActiveLink() {
+		var navigation = Services.GetRequiredService<NavigationManager>();
+		var cut = Render(
+			@<div>
+				<BuiNavLink Href="/a">A</BuiNavLink>
+				<BuiLink Href="/b">B</BuiLink>
+			</div>
+		);
+
+		navigation.NavigateTo("/a");
+
+		cut.WaitForAssertion(() => Assert.Contains("active", cut.Find(".nav-link").ClassList));
+		Assert.Equal("page", cut.Find(".nav-link").GetAttribute("aria-current"));
+
+		navigation.NavigateTo("/b");
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("active", cut.Find(".nav-link").ClassList));
+		Assert.Contains("active", cut.Find("a[href='/b']").ClassList);
+
+		navigation.NavigateTo("/c");
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("active", cut.Find("a[href='/b']").ClassList));
+	}
+
+	/// <summary>
+	/// A link that leaves the page stops listening for navigation. Every nav link subscribed and never
+	/// unsubscribed, so links from pages long gone kept running on each navigation.
+	/// </summary>
+	[Fact]
+	public void ALinkThatLeaves_StopsListening() {
+		var navigation = Services.GetRequiredService<NavigationManager>();
+		var field = typeof(NavigationManager).GetField("_locationChanged", BindingFlags.Instance | BindingFlags.NonPublic)!;
+		var before = (field.GetValue(navigation) as Delegate)?.GetInvocationList().Length ?? 0;
+
+		Render(
+			@<div>
+				<BuiNavLink Href="/a">A</BuiNavLink>
+				<BuiLink Href="/b">B</BuiLink>
+			</div>
+		);
+
+		Renderer.DisposeComponents();
+
+		var after = (field.GetValue(navigation) as Delegate)?.GetInvocationList().Length ?? 0;
+
+		Assert.Equal(before, after);
+	}
+}

@@ -1,0 +1,31 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// A changed size replaces the old class. MD="6" then MD="4" left both col-md-6 and col-md-4, because the old
+	/// class was removed by the new value's name.
+	/// </summary>
+	[Fact]
+	public void AChangedSize_LeavesNoOldClass() {
+		var cut = Render<BuiCol>(p => p.Add(c => c.MD, "6"));
+
+		cut.Render(p => p.Add(c => c.MD, "4"));
+
+		var classes = cut.Find("div").ClassList;
+
+		Assert.Contains("col-md-4", classes);
+		Assert.DoesNotContain("col-md-6", classes);
+	}
+
+	/// <summary>
+	/// Class="col" stays on a column with sizes; it was removed once any size was set.
+	/// </summary>
+	[Fact]
+	public void TheCallersCol_Stays() {
+		var cut = Render(@<BuiCol MD="6" Class="col">Cell</BuiCol>);
+
+		Assert.Contains("col", cut.Find("div").ClassList);
+	}
+}
