@@ -19,12 +19,14 @@
 				<BuiFormNumeric T="Int32" ReadOnly="true" Required="true" />
 				<BuiFormMoney T="Decimal?" ReadOnly="true" Required="true" />
 				<BuiFormTextArea ReadOnly="true" Required="true" />
+				<BuiFormPhone ReadOnly="true" Required="true" />
+				<BuiFormPhone CountryPicker="true" ReadOnly="true" Required="true" />
 			</div>
 		);
 
 		var fields = cut.FindAll("input, textarea");
 
-		Assert.Equal(5, fields.Count);
+		Assert.Equal(7, fields.Count);
 		Assert.All(fields, field => Assert.True(field.HasAttribute("readonly"), field.OuterHtml));
 		Assert.All(fields, field => Assert.True(field.HasAttribute("required"), field.OuterHtml));
 	}
