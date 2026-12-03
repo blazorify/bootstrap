@@ -93,4 +93,50 @@ public class MaskTest {
 	public void NumberMask_WholeNumber_HasNoDecimals() {
 		Assert.Equal("1234", NumberMask.ForMoney(CultureInfo.GetCultureInfo("en-US"), null, typeof(Int32)).Read("1234.56"));
 	}
+
+	/// <summary>
+	/// Everything known about a number: Moldova's 0691 23 456 is +37369123456 and valid; a number begun without a
+	/// country has no E.164 to give; +1 416 is Canada, though Canada shares +1 with the United States.
+	/// </summary>
+	[Theory]
+	[InlineData("MD", "0691 23 456", "MD", "+37369123456", "0691 23 456", "+373 691 23 456", true)]
+	[InlineData("MD", "0691 2", "MD", "+3736912", "0691 2", "+373 691 2", false)]
+	[InlineData(null, "+1 416-555-0123", "CA", "+14165550123", "(416) 555-0123", "+1 416-555-0123", true)]
+	[InlineData(null, "+1 202-555-0123", "US", "+12025550123", "(202) 555-0123", "+1 202-555-0123", true)]
+	[InlineData(null, "069123456", null, null, "069123456", "069123456", false)]
+	public void PhoneMask_Describe(String? country, String text, String? found, String? e164, String national, String international, Boolean valid) {
+		var number = new PhoneMask(country, PhoneFormat.National).Describe(text);
+
+		Assert.Equal(text, number.Formatted);
+		Assert.Equal(found, number.Country);
+		Assert.Equal(e164, number.E164);
+		Assert.Equal(national, number.National);
+		Assert.Equal(international, number.International);
+		Assert.Equal(valid, number.IsValid);
+	}
+
+	/// <summary>
+	/// A bound E.164 value is shown the way the field writes numbers.
+	/// </summary>
+	[Theory]
+	[InlineData("MD", "+37369123456", "69123456")]
+	[InlineData("MD", "+40712345678", "+40712345678")]
+	[InlineData(null, "+37369123456", "+37369123456")]
+	[InlineData("MD", null, "")]
+	public void PhoneMask_FromValue(String? country, String? value, String entry) {
+		Assert.Equal(entry, new PhoneMask(country, PhoneFormat.National).FromValue(value));
+	}
+
+	/// <summary>
+	/// The value bound is E.164 whenever the country is known, and what was typed when it is not.
+	/// </summary>
+	[Theory]
+	[InlineData("MD", "69123456", "+37369123456")]
+	[InlineData("MD", "+40712345678", "+40712345678")]
+	[InlineData(null, "069123456", "069123456")]
+	[InlineData("MD", "", null)]
+	public void PhoneMask_TryGetValue(String? country, String entry, String? value) {
+		Assert.True(new PhoneMask(country, PhoneFormat.National).TryGetValue<String>(entry, out var result));
+		Assert.Equal(value, result);
+	}
 }
