@@ -1,0 +1,34 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	private sealed record City(Int32 ID, String Name);
+
+	private static readonly City[] Cities = [new(1, "Chișinău"), new(2, "Bălți")];
+
+	/// <summary>
+	/// The suggestions are listed for the browser. Any page using the component threw an InvalidOperationException
+	/// on render, because the options were given parameters they don't have.
+	/// </summary>
+	[Fact]
+	public void TheItems_AreSuggested() {
+		var cut = Render(@<BuiFormAutoComplete T="City" ID="city" Items="Cities" OptionValue="c => c.Name" OptionLabel="c => c.Name" />);
+
+		var options = cut.FindAll("datalist#city_DataList option");
+
+		Assert.Equal("city_DataList", cut.Find("input").GetAttribute("list"));
+		Assert.Equal(2, options.Count);
+		Assert.Equal("Bălți", options[1].GetAttribute("value"));
+	}
+
+	[Fact]
+	public void ChoosingASuggestion_BindsItsItem() {
+		City? value = null;
+		var cut = Render(@<BuiFormAutoComplete T="City" Items="Cities" @bind-Value="value" OptionValue="c => c.Name" OptionLabel="c => c.Name" />);
+
+		cut.Find("input").Change("Bălți");
+
+		Assert.Equal(Cities[1], value);
+	}
+}

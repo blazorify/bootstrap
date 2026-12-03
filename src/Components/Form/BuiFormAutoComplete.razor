@@ -9,15 +9,15 @@
 	   id="@ID"
 	   name="@Name"
 	   placeholder="@Placeholder"
-	   value="@Value"
+	   value="@(Value is null ? null : ValueOf(Value))"
 	   disabled="@Disabled"
 	   autofocus="@AutoFocus"
-	   list="@($"{ID}_DataList")"
+	   list="@List"
 	   @onchange="(async (args) => await HandleChange(args))"
 	   @oninput="(async (args) => await HandleInput(args))" />
 
-<datalist id="@($"{ID}_DataList")">
+<datalist id="@List">
 	@foreach (var item in Items) {
-		<BuiFormOption Value="item" OptionLabel="OptionLabel" OptionValue="OptionValue" Selected="@(item?.Equals(Value) == true)" />
+		<option value="@ValueOf(item)">@(OptionLabel != null ? OptionLabel.Invoke(item) : null)</option>
 	}
 </datalist>
