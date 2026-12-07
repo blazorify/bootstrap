@@ -1,0 +1,31 @@
+@using System
+@using System.Globalization
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// A number input sends and takes invariant numbers whatever the server's culture. On a comma culture,
+	/// 0.5 was read as 5, and 0.5 was written as "0,5", which the browser rejects.
+	/// </summary>
+	[Fact]
+	public void ACommaCulture_ReadsAndWritesInvariantNumbers() {
+		var culture = CultureInfo.CurrentCulture;
+		CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ro-RO");
+
+		try {
+			Decimal? value = null;
+			var cut = Render(@<BuiFormNumeric T="Decimal?" @bind-Value="value" />);
+
+			cut.Find("input").Change("0.5");
+
+			Assert.Equal(0.5m, value);
+
+			var shown = Render<BuiFormNumeric<Decimal?>>(p => p.Add(c => c.Value, 1234.5m));
+
+			Assert.Equal("1234.5", shown.Find("input").GetAttribute("value"));
+		} finally {
+			CultureInfo.CurrentCulture = culture;
+		}
+	}
+}

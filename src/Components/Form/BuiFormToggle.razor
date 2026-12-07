@@ -3,17 +3,20 @@
 @typeparam T
 
 @foreach (var item in Items) {
-	var itemID = $"{ID}_{(OptionValue != null ? OptionValue.Invoke(item) : item)}";
+	var itemValue = ValueOf(item);
+	var itemID = $"{Group}_{itemValue}";
 
 	<input type="radio"
 		   class="btn-check"
 		   style="@Style"
 		   id="@itemID"
-		   name="@Name"
-		   value="@(OptionValue != null ? OptionValue.Invoke(item) : item)"
+		   name="@Group"
+		   value="@itemValue"
 		   checked="@(item?.Equals(Value) == true)"
 		   disabled="@Disabled"
-		   autocomplete="off">
+		   required="@Required"
+		   autocomplete="off"
+		   @onchange="HandleChange">
 
 	<label class="btn @ClassList" data-bs-theme="@ThemeAttribute" for="@itemID">
 		@(OptionLabel != null ? OptionLabel.Invoke(item) : item)
