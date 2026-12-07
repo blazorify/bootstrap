@@ -1,6 +1,8 @@
-window.Blazorify = (() => {
+// Loaded both by a <script> tag and by components importing it, so a second run keeps the first instance.
+window.Blazorify = window.Blazorify ?? (() => {
 	class Blazorify {
 		#clickListeners = {};
+		#scrollLocks = 0;
 
 		constructor() {
 			this.#initialize();
@@ -88,6 +90,20 @@ window.Blazorify = (() => {
 			}
 
 			delete this.#clickListeners[elementID];
+		}
+
+		lockScroll() {
+			if (this.#scrollLocks++ === 0) {
+				document.body.classList.add('modal-open');
+				document.body.style.overflow = 'hidden';
+			}
+		}
+
+		unlockScroll() {
+			if (this.#scrollLocks > 0 && --this.#scrollLocks === 0) {
+				document.body.classList.remove('modal-open');
+				document.body.style.overflow = '';
+			}
 		}
 	}
 

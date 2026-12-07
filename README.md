@@ -39,10 +39,9 @@ app.MapFallbackToPage("/_Host");
 app.Run();
 ```
 
-Include the assets (e.g., in `_Host.cshtml` or `wwwroot/index.html`):
+Include the stylesheet (e.g., in `App.razor`):
 ```html
 <link rel="stylesheet" href="/_blazorify/bootstrap/bootstrap.css" />
-<script src="/_blazorify/bootstrap/scripts.js"></script>
 ```
 
 Use components:
@@ -165,7 +164,7 @@ Request it at:
 > Each theme needs an `index.scss` entry under the provided namespace. All `.scss` resources are extracted to a temp folder and compiled with Dart Sass (powered by the `Blazorify.Sass` package).
 
 ## Scripts endpoint
-`/_blazorify/bootstrap/scripts.js` delivers helper JS for certain components (modals, file drop, etc.). Include it once per page before `</body>`.
+`/_blazorify/bootstrap/scripts.js` delivers helper JS for dropdowns and modals. The components load it themselves; a page needs no script tag for it.
 
 ## Contributing
 Issues and PRs are welcome. Please keep changes focused and describe the scenario your contribution improves.

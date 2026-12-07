@@ -1,0 +1,33 @@
+@using System
+@using System.Threading.Tasks
+@using Microsoft.Extensions.DependencyInjection
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiModalTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+		Services.AddSingleton<BuiModalService>();
+	}
+
+	/// <summary>
+	/// A modal shown from code has its own backdrop and stops the page behind it scrolling, as Bootstrap's does.
+	/// Only modals opened through BuiModalService got a backdrop, and none locked the page.
+	/// </summary>
+	[Fact]
+	public async Task Show_AddsABackdropAndLocksThePage() {
+		var cut = Render<BuiModal>(p => p.AddChildContent("Hello"));
+
+		Assert.Empty(cut.FindAll(".modal-backdrop"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".modal-backdrop")));
+		JSInterop.VerifyInvoke("Blazorify.lockScroll");
+
+		await cut.InvokeAsync(() => cut.Instance.Hide());
+
+		cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".modal-backdrop")));
+		JSInterop.VerifyInvoke("Blazorify.unlockScroll");
+	}
+}
