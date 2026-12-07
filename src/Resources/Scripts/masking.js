@@ -474,6 +474,12 @@ class PhoneMask {
 			}
 		}
 
+		// The national prefix typed into an empty field is the mask's, as the server reads it. Kept as an entered
+		// digit, the field showed "0" while the server sent back "", and fast typing landed on the wrong text.
+		if (before === '' && after === '' && !left.startsWith('+')) {
+			left = this.read(left);
+		}
+
 		return { entry: left + after, caret: left.length };
 	}
 
