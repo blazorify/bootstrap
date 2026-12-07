@@ -1,0 +1,25 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// The toggler opens and closes the collapsed menu. It had no click handler, so on a phone the menu never opened.
+	/// </summary>
+	[Fact]
+	public void TheToggler_OpensAndClosesTheMenu() {
+		var cut = Render(@<BuiNavbar Expand="NavbarExpand.LG"><span>Menu</span></BuiNavbar>);
+
+		Assert.DoesNotContain("show", cut.Find(".navbar-collapse").ClassList);
+		Assert.Equal("false", cut.Find(".navbar-toggler").GetAttribute("aria-expanded"));
+
+		cut.Find(".navbar-toggler").Click();
+
+		Assert.Contains("show", cut.Find(".navbar-collapse").ClassList);
+		Assert.Equal("true", cut.Find(".navbar-toggler").GetAttribute("aria-expanded"));
+
+		cut.Find(".navbar-toggler").Click();
+
+		Assert.DoesNotContain("show", cut.Find(".navbar-collapse").ClassList);
+	}
+}

@@ -22,8 +22,6 @@ namespace Blazorify.Bootstrap.Attributes {
 
 			if (this.expectedValue == null || this.expectedValue.Equals(propertyValue)) {
 				cssClass.Add(String.Format(this.className, propertyValue));
-			} else {
-				cssClass.Remove(String.Format(this.className, propertyValue));
 			}
 		}
 	}

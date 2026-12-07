@@ -2,10 +2,13 @@ using System;
 using System.Threading.Tasks;
 using Blazorify.Bootstrap.Attributes;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace Blazorify.Bootstrap {
-	public partial class BuiNavLink : BuiContentComponentBase {
+	public partial class BuiNavLink : BuiContentComponentBase, IDisposable {
+		private Boolean current;
+
 		[Inject]
 		private NavigationManager? navigationManager { get; set; }
 
@@ -23,37 +26,53 @@ namespace Blazorify.Bootstrap {
 		[Parameter]
 		public EventCallback<MouseEventArgs> OnClick { get; set; }
 
-		protected override async Task OnAfterRenderAsync(Boolean firstRender) {
+		protected override void OnInitialized() {
 			ArgumentNullException.ThrowIfNull(this.navigationManager);
 
-			await base.OnAfterRenderAsync(firstRender);
+			base.OnInitialized();
 
-			if (firstRender) {
-				this.navigationManager.LocationChanged += async (s, e) => {
-					await this.SetActiveState();
-				};
-			}
+			this.navigationManager.LocationChanged += this.HandleLocationChanged;
 		}
 
 		protected override async Task OnParametersSetAsync() {
-			await base.OnParametersSetAsync();
+			this.current = this.IsCurrent();
 
-			await this.SetActiveState();
+			await base.OnParametersSetAsync();
 		}
 
-		private async Task SetActiveState() {
+		protected override async Task OnBindClassAppliedAsync() {
+			await base.OnBindClassAppliedAsync();
+
+			if (this.current) {
+				this.ClassList.Add("active");
+			}
+		}
+
+		public void Dispose() {
+			if (this.navigationManager is not null) {
+				this.navigationManager.LocationChanged -= this.HandleLocationChanged;
+			}
+		}
+
+		private void HandleLocationChanged(Object? sender, LocationChangedEventArgs args) {
+			_ = this.InvokeAsync(async () => {
+				this.current = this.IsCurrent();
+
+				await this.ApplyBindClassAttributes();
+			});
+		}
+
+		private Boolean IsCurrent() {
 			ArgumentNullException.ThrowIfNull(this.navigationManager);
 
 			if (String.IsNullOrEmpty(this.Href)) {
-				return;
+				return false;
 			}
 
 			var currentPath = this.navigationManager.ToAbsoluteUri(this.navigationManager.Uri).AbsolutePath;
 			var targetPath = this.navigationManager.ToAbsoluteUri(this.Href).AbsolutePath;
 
-			this.Active = currentPath.Equals(targetPath, StringComparison.OrdinalIgnoreCase);
-
-			await this.InvokeAsync(StateHasChanged);
+			return currentPath.Equals(targetPath, StringComparison.OrdinalIgnoreCase);
 		}
 	}
 }

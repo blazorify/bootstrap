@@ -36,8 +36,6 @@ namespace Blazorify.Bootstrap {
 
 			if (new String?[] { this.XS, this.SM, this.MD, this.LG, this.XL, this.XXL }.All(m => m == null)) {
 				this.ClassList.Add("col");
-			} else {
-				this.ClassList.Remove("col");
 			}
 		}
 	}

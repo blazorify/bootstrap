@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace Blazorify.Bootstrap {
 	public partial class BuiNavbar : BuiContentComponentBase {
+		private Boolean open;
+
 		[Parameter]
 		public Boolean Fluid { get; set; } = false;
 

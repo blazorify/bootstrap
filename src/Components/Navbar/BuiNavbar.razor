@@ -9,11 +9,11 @@
 			</div>
 		}
 
-		<BuiButton Type="ButtonType.Button" Class="navbar-toggler">
+		<button type="button" class="navbar-toggler" aria-expanded="@(open ? "true" : "false")" aria-label="Toggle navigation" @onclick="() => open = !open">
 			<span class="navbar-toggler-icon"></span>
-		</BuiButton>
+		</button>
 
-		<div class="collapse navbar-collapse">
+		<div class="collapse navbar-collapse @(open ? "show" : null)">
 			@if (Nav != null) {
 				@Nav
 			} else {
