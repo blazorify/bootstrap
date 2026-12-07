@@ -2,7 +2,7 @@
 @inherits BuiContentComponentBase
 
 <picture class="@Class" data-bs-theme="@ThemeAttribute">
-	@if (hasLoadingError == false) {
+	@if (HasLoadingError == false) {
 		<img id="@ID"
 			 class="img-fluid"
 			 style="@Style"
@@ -12,11 +12,11 @@
 			 @onerror="@(e => HandleError(e))" />
 	}
 
-	@if (BuiImagePlaceholder != null && isLoading) {
+	@if (BuiImagePlaceholder != null && IsLoading) {
 		@BuiImagePlaceholder
 	}
 
-	@if (BuiImageFallback != null && hasLoadingError) {
+	@if (BuiImageFallback != null && HasLoadingError) {
 		@BuiImageFallback
 	}
 </picture>

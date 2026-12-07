@@ -1,6 +1,21 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiImage
 
-<BuiImage Class="@ClassList" Style="@Style" Source="@Source" Alt="@Alt" Theme="Theme">
-	@ChildContent
-</BuiImage>
+@if (HasLoadingError == false) {
+	<img id="@ID"
+		 class="@ClassList"
+		 data-bs-theme="@ThemeAttribute"
+		 style="@Style"
+		 src="@Source"
+		 alt="@Alt"
+		 @onload="HandleLoad"
+		 @onerror="HandleError" />
+}
+
+@if (BuiImagePlaceholder != null && IsLoading) {
+	@BuiImagePlaceholder
+}
+
+@if (BuiImageFallback != null && HasLoadingError) {
+	@BuiImageFallback
+}

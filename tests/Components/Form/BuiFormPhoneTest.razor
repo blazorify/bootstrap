@@ -1,0 +1,128 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiFormPhoneTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// A Moldovan number typed the way Moldovans dial it is bound in E.164, and reported in every form.
+	/// </summary>
+	[Fact]
+	public void Typing_ANationalNumber_BindsE164() {
+		String? value = null;
+		PhoneNumber? number = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" Country="MD" OnPhoneChange="n => number = n" />);
+
+		cut.Find("input").Input("069123456");
+
+		Assert.Equal("+37369123456", value);
+		Assert.Equal("0691 23 456", cut.Find("input").GetAttribute("value"));
+		Assert.NotNull(number);
+		Assert.Equal("069123456", number.Typed);
+		Assert.Equal("0691 23 456", number.Formatted);
+		Assert.Equal("+373 691 23 456", number.International);
+		Assert.Equal("+37369123456", number.E164);
+		Assert.Equal("MD", number.Country);
+		Assert.True(number.IsValid);
+	}
+
+	[Fact]
+	public void AValue_IsShownTheCountrysWay() {
+		var cut = Render<BuiFormPhone>(p => p.Add(c => c.Value, "+37369123456").Add(c => c.Country, "MD"));
+
+		Assert.Equal("0691 23 456", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public void International_ShowsTheCallingCode() {
+		String? value = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" Country="MD" Format="PhoneFormat.International" />);
+
+		cut.Find("input").Input("69123456");
+
+		Assert.Equal("+373 691 23 456", cut.Find("input").GetAttribute("value"));
+		Assert.Equal("+37369123456", value);
+	}
+
+	/// <summary>
+	/// A visitor whose country is unknown types +373, and the field takes Moldova without rewriting what they typed.
+	/// </summary>
+	[Fact]
+	public void Typing_ACallingCode_FindsTheCountry() {
+		String? value = null;
+		String? country = null;
+		var cut = Render<BuiFormPhone>(p => p.Add(c => c.ValueChanged, v => value = v).Add(c => c.CountryChanged, c => country = c));
+
+		cut.Find("input").Input("+37369123456");
+
+		Assert.Equal("MD", country);
+		Assert.Equal("+37369123456", value);
+		Assert.Equal("+373 691 23 456", cut.Find("input").GetAttribute("value"));
+
+		// The parent passes back what was bound, as @bind-Value and @bind-Country do.
+		cut.Render(p => p.Add(c => c.Value, value).Add(c => c.Country, country));
+
+		Assert.Equal("+373 691 23 456", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public void ANumberWithoutCountry_HasNoE164() {
+		PhoneNumber? number = null;
+		var cut = Render(@<BuiFormPhone OnPhoneChange="n => number = n" />);
+
+		cut.Find("input").Input("069123456");
+
+		Assert.NotNull(number);
+		Assert.Null(number.E164);
+		Assert.Null(number.Country);
+		Assert.False(number.IsValid);
+	}
+
+	[Fact]
+	public void ThePicker_ListsCountriesWithFlagAndCode() {
+		var cut = Render(@<BuiFormPhone CountryPicker="true" Countries='["MD", "RO", "UA"]' />);
+
+		var items = cut.FindAll(".dropdown-item");
+
+		Assert.Equal(3, items.Count);
+		Assert.Contains("🇲🇩", items[0].TextContent);
+		Assert.Contains("+373", items[0].TextContent);
+		Assert.Contains("+40", items[1].TextContent);
+		Assert.Contains("+380", items[2].TextContent);
+	}
+
+	/// <summary>
+	/// Picking a country reads the national number already typed as that country's.
+	/// </summary>
+	[Fact]
+	public void PickingACountry_RebindsTheNumber() {
+		String? value = null;
+		String? country = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" @bind-Country="country" CountryPicker="true" Countries='["MD", "RO"]' />);
+
+		cut.Find("input").Input("69123456");
+		cut.FindAll(".dropdown-item")[0].Click();
+
+		Assert.Equal("MD", country);
+		Assert.Equal("+37369123456", value);
+		Assert.Equal("0691 23 456", cut.Find("input").GetAttribute("value"));
+		Assert.Contains("+373", cut.Find(".dropdown-toggle").TextContent);
+	}
+
+	/// <summary>
+	/// A pattern of the developer's own replaces the country's format, and the value is still E.164.
+	/// </summary>
+	[Fact]
+	public void AMask_ReplacesTheFormat() {
+		String? value = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" Country="MD" Mask="0000-00-000" />);
+
+		cut.Find("input").Input("069123456");
+
+		Assert.Equal("0691-23-456", cut.Find("input").GetAttribute("value"));
+		Assert.Equal("+37369123456", value);
+	}
+}

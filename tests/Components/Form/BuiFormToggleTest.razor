@@ -1,0 +1,59 @@
+@using System
+@using System.Linq
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	private static readonly String[] Sizes = ["S", "M", "L"];
+
+	/// <summary>
+	/// Choosing an option binds it. The radios had no change handler, so Value never changed.
+	/// </summary>
+	[Fact]
+	public void Choosing_BindsTheOption() {
+		String? value = null;
+		var cut = Render(@<BuiFormToggle T="String" Items="Sizes" @bind-Value="value" OptionValue="s => s" OptionLabel="s => s" />);
+
+		cut.FindAll("input")[1].Change("M");
+
+		Assert.Equal("M", value);
+		Assert.True(cut.FindAll("input")[1].HasAttribute("checked"));
+	}
+
+	/// <summary>
+	/// Without OptionValue and OptionLabel the item itself is the value and the label. It threw instead.
+	/// </summary>
+	[Fact]
+	public void NoOptionValue_UsesTheItem() {
+		String? value = null;
+		var cut = Render(@<BuiFormToggle T="String" Items="Sizes" @bind-Value="value" />);
+
+		cut.FindAll("input")[2].Change("L");
+
+		Assert.Equal("L", value);
+		Assert.Contains("L", cut.FindAll("label")[2].TextContent);
+	}
+
+	/// <summary>
+	/// Two toggles over the same items, without Name or ID, are separate groups with their own ids.
+	/// They shared an empty name and repeated ids, so a click in one moved the other's label.
+	/// </summary>
+	[Fact]
+	public void TwoToggles_AreSeparateGroups() {
+		var cut = Render(
+			@<div>
+				<BuiFormToggle T="String" Items="Sizes" />
+				<BuiFormToggle T="String" Items="Sizes" />
+			</div>
+		);
+
+		var inputs = cut.FindAll("input");
+		var names = inputs.Select(input => input.GetAttribute("name")).Distinct().ToArray();
+		var ids = inputs.Select(input => input.Id).Distinct().ToArray();
+
+		Assert.Equal(2, names.Length);
+		Assert.All(names, name => Assert.False(String.IsNullOrEmpty(name)));
+		Assert.Equal(6, ids.Length);
+		Assert.All(cut.FindAll("label"), label => Assert.Contains(label.GetAttribute("for"), ids));
+	}
+}

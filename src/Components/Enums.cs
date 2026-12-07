@@ -127,4 +127,12 @@ namespace Blazorify.Bootstrap {
 		Pills = 2,
 		Underline = 4,
 	}
+
+	/// <summary>
+	/// How a phone number is written: the way its own country dials it, or the way the world does.
+	/// </summary>
+	public enum PhoneFormat {
+		National = 0,
+		International = 1,
+	}
 }

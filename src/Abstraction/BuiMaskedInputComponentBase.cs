@@ -69,6 +69,22 @@ namespace Blazorify.Bootstrap {
 			return new PatternMask(this.Mask);
 		}
 
+		/// <summary>
+		/// The mask for the parameters as they are now, which a field may have changed itself, such as a phone
+		/// field taking the country of the calling code typed into it.
+		/// </summary>
+		internal IMask CurrentMask() {
+			var mask = this.CreateMask();
+			var maskOptions = JsonSerializer.Serialize(mask.Options);
+
+			if (this.mask is null || this.maskOptions != maskOptions) {
+				this.mask = mask;
+				this.maskOptions = maskOptions;
+			}
+
+			return this.mask;
+		}
+
 		protected override async Task OnParametersSetAsync() {
 			await base.OnParametersSetAsync();
 
@@ -130,7 +146,7 @@ namespace Blazorify.Bootstrap {
 		}
 
 		protected override async Task HandleChange(ChangeEventArgs args) {
-			var mask = this.mask ?? this.CreateMask();
+			var mask = this.CurrentMask();
 
 			if (this.Text != $"{args.Value}") {
 				await this.Apply($"{args.Value}");
@@ -143,7 +159,7 @@ namespace Blazorify.Bootstrap {
 		}
 
 		private async Task<Boolean> Apply(String text) {
-			var mask = this.mask ?? this.CreateMask();
+			var mask = this.CurrentMask();
 			var entry = mask.Read(text, this.Text);
 
 			if (mask.TryGetValue<TValue>(entry, out var value) == false) {

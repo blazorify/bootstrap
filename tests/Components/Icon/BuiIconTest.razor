@@ -1,0 +1,18 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// An icon carries Bootstrap Icons' base class. Without "bi" no glyph showed, so every icon on Website passed Class="bi".
+	/// </summary>
+	[Fact]
+	public void AnIcon_HasTheBaseClass() {
+		var cut = Render(@<BuiIcon Icon="github" />);
+
+		var classes = cut.Find("i").ClassList;
+
+		Assert.Contains("bi", classes);
+		Assert.Contains("bi-github", classes);
+	}
+}
