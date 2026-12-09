@@ -52,4 +52,52 @@
 			Assert.Contains("display: none", modal.GetAttribute("style"));
 		});
 	}
+
+	/// <summary>
+	/// A modal rendered in place with Shown set is part of the page, not over it, so the page still scrolls.
+	/// It locked the page from the moment it loaded.
+	/// </summary>
+	[Fact]
+	public void ShownInPlace_LeavesThePageScrolling() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.Shown, true).AddChildContent("Hello"));
+
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".modal").ClassList));
+
+		Assert.Empty(JSInterop.Invocations["Blazorify.lockScroll"]);
+	}
+
+	/// <summary>
+	/// A modal closed from its header stays closed when its parent renders again with the same Shown.
+	/// The parent's Shown="true" opened it again on the next render anywhere on the page.
+	/// </summary>
+	[Fact]
+	public async Task ClosedFromTheHeader_StaysClosedWhenTheParentRenders() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.Shown, true).AddChildContent<BuiModalHeader>(h => h.AddChildContent("Title")));
+
+		await cut.Find(".btn-close").ClickAsync(new());
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
+
+		cut.Render(p => p.Add(c => c.Shown, true).AddChildContent<BuiModalHeader>(h => h.AddChildContent("Title")));
+
+		cut.WaitForAssertion(() => {
+			var modal = cut.Find(".modal");
+
+			Assert.DoesNotContain("show", modal.ClassList);
+			Assert.Contains("display: none", modal.GetAttribute("style"));
+		});
+	}
+
+	/// <summary>
+	/// A modal opened through BuiModalService is over the page, so the page stops scrolling while it is open.
+	/// </summary>
+	[Fact]
+	public async Task FromTheService_LocksThePage() {
+		var provider = Render<BuiModalProvider>();
+		var service = Services.GetRequiredService<BuiModalService>();
+
+		await provider.InvokeAsync(() => service.Show<BuiText>());
+
+		provider.WaitForAssertion(() => JSInterop.VerifyInvoke("Blazorify.lockScroll"));
+	}
 }

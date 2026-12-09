@@ -9,6 +9,12 @@ namespace Blazorify.Bootstrap {
 		// A modal shown from code brings its own backdrop; BuiModalProvider draws the one for the service's modals.
 		private Boolean backdrop;
 		private Boolean locked;
+		private Boolean declaredShown = false;
+		private Boolean shown = false;
+
+		// Set for the modals BuiModalProvider renders; a modal rendered in place with Shown is part of the page.
+		[CascadingParameter(Name = "BuiModalProvider")]
+		private Boolean FromProvider { get; set; }
 
 		[Inject]
 		private IJSRuntime? jsRuntime { get; set; }
@@ -61,6 +67,14 @@ namespace Blazorify.Bootstrap {
 		protected override async Task OnParametersSetAsync() {
 			ArgumentNullException.ThrowIfNull(this.jsRuntime);
 
+			// A parent renders its Shown again on every render; only a change in it overrides Show or Hide since.
+			if (this.Shown == this.declaredShown) {
+				this.Shown = this.shown;
+			} else {
+				this.declaredShown = this.Shown;
+				this.shown = this.Shown;
+			}
+
 			await base.OnParametersSetAsync();
 		}
 
@@ -69,8 +83,10 @@ namespace Blazorify.Bootstrap {
 
 			await base.OnAfterRenderAsync(firstRender);
 
-			if (this.Shown != this.locked) {
-				this.locked = this.Shown;
+			var overlay = this.Shown && (this.backdrop || this.FromProvider);
+
+			if (overlay != this.locked) {
+				this.locked = overlay;
 
 				await this.jsRuntime.InvokeAsync<IJSObjectReference>("import", "./_blazorify/bootstrap/scripts.js");
 				await this.jsRuntime.InvokeVoidAsync(this.locked ? "Blazorify.lockScroll" : "Blazorify.unlockScroll");
@@ -93,6 +109,7 @@ namespace Blazorify.Bootstrap {
 			//await this.jsRuntime!.InvokeAsync<Window>(window => window.document.body.classList.add("modal-open"));
 
 			this.Shown = true;
+			this.shown = true;
 			this.backdrop = true;
 
 			// TODO: implement OnShown event
@@ -106,6 +123,7 @@ namespace Blazorify.Bootstrap {
 			// TODO: Ensure to respect bootstrap's transition effects
 
 			this.Shown = false;
+			this.shown = false;
 			this.backdrop = false;
 
 			// TODO: Remove .modal-open to the <body>
