@@ -11,6 +11,7 @@ namespace Blazorify.Bootstrap {
 		private Boolean backdrop;
 		private Boolean locked;
 		private ElementReference element;
+		private Boolean bouncing = false;
 		private Boolean declaredShown = false;
 		private Boolean shown = false;
 
@@ -35,6 +36,19 @@ namespace Blazorify.Bootstrap {
 
 		[Parameter]
 		public Size Size { get; set; } = Size.Normal;
+
+		/// <summary>
+		/// A backdrop click keeps the modal open and bounces it instead of closing it, as Bootstrap's
+		/// <c>data-bs-backdrop="static"</c>.
+		/// </summary>
+		[Parameter]
+		public Boolean StaticBackdrop { get; set; } = false;
+
+		/// <summary>
+		/// Escape closes the modal; false leaves it open, as Bootstrap's <c>data-bs-keyboard="false"</c>.
+		/// </summary>
+		[Parameter]
+		public Boolean Keyboard { get; set; } = true;
 
 		[Parameter]
 		public RenderFragment<BuiModalHeader>? Header { get; set; }
@@ -102,13 +116,30 @@ namespace Blazorify.Bootstrap {
 
 		// The dialog stops its own clicks, so a click that gets here landed on the backdrop around it.
 		private async Task HandleBackdropClick() {
-			if (this.locked) {
+			if (!this.locked) {
+				return;
+			}
+
+			if (!this.StaticBackdrop) {
 				await this.Close();
+
+				return;
+			}
+
+			if (!this.bouncing) {
+				this.bouncing = true;
+				this.StateHasChanged();
+
+				// Bootstrap's modal transition takes 0.3s; the bounce lasts as long.
+				await Task.Delay(300);
+
+				this.bouncing = false;
+				this.StateHasChanged();
 			}
 		}
 
 		private async Task HandleKeyDown(KeyboardEventArgs args) {
-			if (this.locked && args.Key == "Escape") {
+			if (this.locked && this.Keyboard && args.Key == "Escape") {
 				await this.Close();
 			}
 		}

@@ -128,4 +128,58 @@
 
 		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
 	}
+
+	/// <summary>
+	/// With StaticBackdrop, a backdrop click keeps the modal open and bounces it, as Bootstrap's static backdrop does.
+	/// </summary>
+	[Fact]
+	public async Task StaticBackdrop_KeepsItOpenAndBounces() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.StaticBackdrop, true).AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		var click = cut.Find(".modal").ClickAsync(new());
+
+		cut.WaitForAssertion(() => Assert.Contains("modal-static", cut.Find(".modal").ClassList));
+
+		await click;
+
+		var modal = cut.Find(".modal");
+
+		Assert.DoesNotContain("modal-static", modal.ClassList);
+		Assert.Contains("show", modal.ClassList);
+	}
+
+	/// <summary>
+	/// With Keyboard set to false, Escape leaves the modal open.
+	/// </summary>
+	[Fact]
+	public async Task KeyboardOff_EscapeKeepsItOpen() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.Keyboard, false).AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		await cut.Find(".modal").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+
+		Assert.Contains("show", cut.Find(".modal").ClassList);
+	}
+
+	/// <summary>
+	/// A modal opened through BuiModalService takes StaticBackdrop and Keyboard from its options.
+	/// </summary>
+	[Fact]
+	public async Task FromTheService_TakesTheOptOuts() {
+		var provider = Render<BuiModalProvider>();
+		var service = Services.GetRequiredService<BuiModalService>();
+
+		await provider.InvokeAsync(() => service.Show<BuiText>(o => {
+			o.StaticBackdrop = true;
+			o.Keyboard = false;
+		}));
+
+		var modal = provider.FindComponent<BuiModal>().Instance;
+
+		Assert.True(modal.StaticBackdrop);
+		Assert.False(modal.Keyboard);
+	}
 }
