@@ -27,8 +27,12 @@ namespace Blazorify.Bootstrap {
 
 		protected override async Task HandleChange(ChangeEventArgs args) {
 			if (this.ChildContent != null) {
-				await this.ValueChanged.InvokeAsync((T?)args.Value);
-				await this.OnChange.InvokeAsync((T?)args.Value);
+				if (this.TryParseValueFromString(args.Value, out var parsed, out _)) {
+					this.Value = parsed;
+
+					await this.ValueChanged.InvokeAsync(parsed);
+					await this.OnChange.InvokeAsync(parsed);
+				}
 
 				return;
 			}

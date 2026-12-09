@@ -9,7 +9,7 @@
 
 				<button type="button"
 						class="@(itemIndex == activeItemIndex ? "active" : "")"
-						aria-current="@(itemIndex == activeItemIndex ? true : null)"
+						aria-current='@(itemIndex == activeItemIndex ? "true" : null)'
 						data-bs-target="#@ID"
 						@onclick="@(async () => await OnSlideTo(itemIndex))">
 				</button>

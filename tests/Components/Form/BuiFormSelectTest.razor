@@ -1,0 +1,56 @@
+@using System
+@using System.Linq
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// A pick from hand-written options reaches a non-string value. The option's text was cast straight to the
+	/// value's type, which threw and ended the circuit.
+	/// </summary>
+	[Fact]
+	public void HandWrittenOptions_ReportTheParsedValue() {
+		var changed = default(Int32?);
+
+		var cut = Render(
+			@<BuiFormSelect T="Int32" Value="2" ValueChanged="@((Int32 v) => changed = v)">
+				<BuiFormOption T="Int32" Value="1">One</BuiFormOption>
+				<BuiFormOption T="Int32" Value="2">Two</BuiFormOption>
+				<BuiFormOption T="Int32" Value="3">Three</BuiFormOption>
+			</BuiFormSelect>
+		);
+
+		cut.Find("select").Change("3");
+
+		Assert.Equal(3, changed);
+	}
+
+	/// <summary>
+	/// Only the option holding the select's value is selected. Each option compared its value with itself, so
+	/// every one rendered selected and the browser showed the last.
+	/// </summary>
+	[Fact]
+	public void HandWrittenOptions_SelectOnlyTheCurrentValue() {
+		var cut = Render(
+			@<BuiFormSelect T="Int32" Value="2">
+				<BuiFormOption T="Int32" Value="1">One</BuiFormOption>
+				<BuiFormOption T="Int32" Value="2">Two</BuiFormOption>
+				<BuiFormOption T="Int32" Value="3">Three</BuiFormOption>
+			</BuiFormSelect>
+		);
+
+		Assert.Equal(["Two"], cut.FindAll("option").Where(o => o.HasAttribute("selected")).Select(o => o.TextContent.Trim()));
+	}
+
+	/// <summary>
+	/// A select built from Items selects only the item equal to its value, for the same reason.
+	/// </summary>
+	[Fact]
+	public void Items_SelectOnlyTheCurrentValue() {
+		var cut = Render(
+			@<BuiFormSelect T="String" Items="@(["a", "b", "c"])" Label="@(item => item)" Value="@("b")" />
+		);
+
+		Assert.Equal(["b"], cut.FindAll("option").Where(o => o.HasAttribute("selected")).Select(o => o.TextContent.Trim()));
+	}
+}

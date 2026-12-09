@@ -33,4 +33,43 @@
 
 		Assert.Equal(slides, JSInterop.Invocations.Count(i => i.Identifier == "eval"));
 	}
+
+	/// <summary>
+	/// Without wrapping, Previous on the first slide does nothing and Next still works after it. The refused
+	/// slide left the carousel marked as sliding, so it never moved again.
+	/// </summary>
+	[Fact]
+	public void NoWrap_StopsAtTheEndsWithoutLocking() {
+		var cut = Render(
+			@<BuiCarousel Wrap="false" Autoplay="false">
+				<BuiCarouselItem Active="true">One</BuiCarouselItem>
+				<BuiCarouselItem>Two</BuiCarouselItem>
+			</BuiCarousel>
+		);
+
+		cut.Find(".carousel-control-prev").Click();
+		cut.Find(".carousel-control-next").Click();
+
+		cut.WaitForAssertion(() => Assert.Equal("Two", cut.Find(".carousel-item.active").TextContent.Trim()), TimeSpan.FromSeconds(3));
+	}
+
+	/// <summary>
+	/// The active indicator says so to assistive technology. It rendered an empty aria-current, which reads as false.
+	/// </summary>
+	[Fact]
+	public void ActiveIndicator_IsTheCurrentOne() {
+		var cut = Render(
+			@<BuiCarousel Autoplay="false">
+				<BuiCarouselItem Active="true">One</BuiCarouselItem>
+				<BuiCarouselItem>Two</BuiCarouselItem>
+			</BuiCarousel>
+		);
+
+		cut.WaitForAssertion(() => {
+			var indicators = cut.FindAll(".carousel-indicators button");
+
+			Assert.Equal("true", indicators[0].GetAttribute("aria-current"));
+			Assert.False(indicators[1].HasAttribute("aria-current"));
+		});
+	}
 }
