@@ -8,11 +8,12 @@ namespace Blazorify.Bootstrap {
 
 		private void RenderElement(RenderTreeBuilder builder) {
 			builder.OpenElement(0, String.IsNullOrWhiteSpace(this.Tag) ? "p" : this.Tag);
-			builder.AddAttribute(1, "id", this.ID);
-			builder.AddAttribute(2, "class", this.ClassList.ToString());
-			builder.AddAttribute(3, "data-bs-theme", this.ThemeAttribute);
-			builder.AddAttribute(4, "style", this.Style);
-			builder.AddContent(5, this.ChildContent);
+			builder.AddMultipleAttributes(1, this.AdditionalAttributes);
+			builder.AddAttribute(2, "id", this.ID);
+			builder.AddAttribute(3, "class", this.ClassList.ToString());
+			builder.AddAttribute(4, "data-bs-theme", this.ThemeAttribute);
+			builder.AddAttribute(5, "style", this.Style);
+			builder.AddContent(6, this.ChildContent);
 			builder.CloseElement();
 		}
 	}

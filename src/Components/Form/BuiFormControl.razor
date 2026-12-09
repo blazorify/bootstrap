@@ -12,7 +12,7 @@
 
 	@* 	@if (ChildContent == null) {
 	@if (value is String) {
-	<BuiFormInputText T="T" ID="@ID" Name="@Name" Value="@value" ValueChanged="HandleValueChanged" />
+	<BuiFormInputText @attributes="AdditionalAttributes" T="T" ID="@ID" Name="@Name" Value="@value" ValueChanged="HandleValueChanged" />
 	}
 	} else {
 	@ChildContent

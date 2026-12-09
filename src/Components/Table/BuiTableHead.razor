@@ -2,7 +2,7 @@
 @inherits BuiContentComponentBase
 
 <CascadingValue Value="this">
-	<thead class="@ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+	<thead @attributes="AdditionalAttributes" class="@ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
 		@ChildContent
 	</thead>
 </CascadingValue>

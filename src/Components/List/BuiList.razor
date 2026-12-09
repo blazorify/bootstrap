@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiItemsComponentBase
 
-<div class="list-group @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+<div @attributes="AdditionalAttributes" class="list-group @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
 	@ChildContent
 </div>

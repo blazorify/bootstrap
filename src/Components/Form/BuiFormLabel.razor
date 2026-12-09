@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<label class="form-label @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" for="@For">
+<label @attributes="AdditionalAttributes" class="form-label @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" for="@For">
 	@ChildContent
 </label>

@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<div class="@(Fluid ? "container-fluid" : "container") @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+<div @attributes="AdditionalAttributes" class="@(Fluid ? "container-fluid" : "container") @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
 	@ChildContent
 </div>

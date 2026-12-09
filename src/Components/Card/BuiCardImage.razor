@@ -2,7 +2,7 @@
 @inherits BuiImage
 
 @if (HasLoadingError == false) {
-	<img id="@ID"
+	<img @attributes="AdditionalAttributes" id="@ID"
 		 class="@ClassList"
 		 data-bs-theme="@ThemeAttribute"
 		 style="@Style"
