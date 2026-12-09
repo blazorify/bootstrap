@@ -101,6 +101,41 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// A menu in a button group opens clear of its toggle, on the side its direction class names, as Bootstrap
+	/// places it. It opened on top of its own toggle, so a second click landed on the first item.
+	/// </summary>
+	[Theory]
+	[InlineData("#grouped", "down")]
+	[InlineData("#up", "up")]
+	[InlineData("#end", "end")]
+	[InlineData("#start", "start")]
+	public async Task AGroupedMenu_OpensClearOfItsToggle(String dropdown, String side) {
+		await this.page.Locator($"{dropdown} .dropdown-toggle").ClickAsync();
+		await Assertions.Expect(this.page.Locator($"{dropdown} .dropdown-menu")).ToBeVisibleAsync();
+
+		var toggle = (await this.page.Locator($"{dropdown} .dropdown-toggle").BoundingBoxAsync())!;
+		var menu = (await this.page.Locator($"{dropdown} .dropdown-menu").BoundingBoxAsync())!;
+
+		switch (side) {
+			case "up":
+				Assert.True(menu.Y + menu.Height <= toggle.Y, $"menu bottom {menu.Y + menu.Height} is below toggle top {toggle.Y}");
+				break;
+			case "end":
+				Assert.True(menu.X >= toggle.X + toggle.Width, $"menu left {menu.X} is left of toggle right {toggle.X + toggle.Width}");
+				break;
+			case "start":
+				Assert.True(menu.X + menu.Width <= toggle.X, $"menu right {menu.X + menu.Width} is right of toggle left {toggle.X}");
+				break;
+			default:
+				Assert.True(menu.Y >= toggle.Y + toggle.Height, $"menu top {menu.Y} is above toggle bottom {toggle.Y + toggle.Height}");
+				break;
+		}
+
+		await this.page.Locator($"{dropdown} .dropdown-toggle").ClickAsync();
+		await Assertions.Expect(this.page.Locator($"{dropdown} .dropdown-menu")).ToBeHiddenAsync();
+	}
+
+	/// <summary>
 	/// The header's close button hides the modal completely. Hide left the "show" class on the hidden modal,
 	/// because nothing outside the modal rendered again.
 	/// </summary>
@@ -135,6 +170,9 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 
 		await this.page.Locator("#show").ClickAsync();
 		await Assertions.Expect(this.page.Locator(".modal")).ToBeVisibleAsync();
+
+		// The modal takes focus after it renders; a key pressed before that goes to the page, as in Bootstrap.
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeFocusedAsync();
 
 		await this.page.Keyboard.PressAsync("Escape");
 
