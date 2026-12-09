@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Xunit;
@@ -97,5 +98,21 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 
 		await Assertions.Expect(this.page.Locator(".modal-backdrop")).ToHaveCountAsync(0);
 		await Assertions.Expect(this.page.Locator("body")).ToHaveCSSAsync("overflow", "visible");
+	}
+
+	/// <summary>
+	/// The header's close button hides the modal completely. Hide left the "show" class on the hidden modal,
+	/// because nothing outside the modal rendered again.
+	/// </summary>
+	[Fact]
+	public async Task AModal_ClosedFromItsHeader_IsNoLongerShown() {
+		await this.page.Locator("#show").ClickAsync();
+
+		await Assertions.Expect(this.page.Locator(".modal")).ToHaveClassAsync(new Regex(@"\bshow\b"));
+
+		await this.page.Locator(".modal-header .btn-close").ClickAsync();
+
+		await Assertions.Expect(this.page.Locator(".modal")).Not.ToHaveClassAsync(new Regex(@"\bshow\b"));
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeHiddenAsync();
 	}
 }

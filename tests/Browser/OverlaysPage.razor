@@ -17,6 +17,7 @@
 	<output id="picked">@picked</output>
 	<button id="show" @onclick="() => modal!.Show()">Show</button>
 	<BuiModal @ref="modal">
+		<BuiModalHeader>Title</BuiModalHeader>
 		<BuiModalBody>Modal body</BuiModalBody>
 		<BuiModalFooter><button id="hide" @onclick="() => modal!.Hide()">Hide</button></BuiModalFooter>
 	</BuiModal>

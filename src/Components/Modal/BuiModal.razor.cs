@@ -99,7 +99,7 @@ namespace Blazorify.Bootstrap {
 
 			await this.OnShow.InvokeAsync();
 
-			await this.InvokeAsync(this.StateHasChanged);
+			await this.ApplyBindClassAttributes();
 		}
 
 		public async Task Hide(Object? payload = null) {
@@ -117,7 +117,7 @@ namespace Blazorify.Bootstrap {
 
 			this.Hidden?.Invoke(this, payload);
 
-			await this.InvokeAsync(this.StateHasChanged);
+			await this.ApplyBindClassAttributes();
 		}
 
 		public async Task Close(Object? payload = null) {

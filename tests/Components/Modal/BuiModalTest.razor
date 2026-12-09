@@ -30,4 +30,26 @@
 		cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".modal-backdrop")));
 		JSInterop.VerifyInvoke("Blazorify.unlockScroll");
 	}
+
+	/// <summary>
+	/// Show and Hide set the show class as well as the display, so a hidden modal no longer claims to be shown.
+	/// Hide left "modal fade show" on a display:none modal until its parent rendered again.
+	/// </summary>
+	[Fact]
+	public async Task ShowAndHide_SetTheShowClass() {
+		var cut = Render<BuiModal>(p => p.AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".modal").ClassList));
+
+		await cut.InvokeAsync(() => cut.Instance.Hide());
+
+		cut.WaitForAssertion(() => {
+			var modal = cut.Find(".modal");
+
+			Assert.DoesNotContain("show", modal.ClassList);
+			Assert.Contains("display: none", modal.GetAttribute("style"));
+		});
+	}
 }
