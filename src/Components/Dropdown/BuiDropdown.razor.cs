@@ -37,6 +37,7 @@ namespace Blazorify.Bootstrap {
 
 					if (this.AutoClose is AutoClose.ClickInside or AutoClose.ClickOutside) {
 						if (this.Open) {
+							await this.jsRuntime.InvokeAsync<IJSObjectReference>("import", "./_blazorify/bootstrap/scripts.js");
 							await this.jsRuntime.InvokeVoidAsync(
 								this.AutoClose == AutoClose.ClickInside ? "Blazorify.onClickInside" : "Blazorify.onClickOutside",
 								this.dotNetObjectReference,

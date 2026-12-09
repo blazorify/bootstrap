@@ -5,7 +5,11 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace Blazorify.Bootstrap {
-	public partial class BuiModal : BuiContentComponentBase {
+	public partial class BuiModal : BuiContentComponentBase, IAsyncDisposable {
+		// A modal shown from code brings its own backdrop; BuiModalProvider draws the one for the service's modals.
+		private Boolean backdrop;
+		private Boolean locked;
+
 		[Inject]
 		private IJSRuntime? jsRuntime { get; set; }
 
@@ -60,6 +64,28 @@ namespace Blazorify.Bootstrap {
 			await base.OnParametersSetAsync();
 		}
 
+		protected override async Task OnAfterRenderAsync(Boolean firstRender) {
+			ArgumentNullException.ThrowIfNull(this.jsRuntime);
+
+			await base.OnAfterRenderAsync(firstRender);
+
+			if (this.Shown != this.locked) {
+				this.locked = this.Shown;
+
+				await this.jsRuntime.InvokeAsync<IJSObjectReference>("import", "./_blazorify/bootstrap/scripts.js");
+				await this.jsRuntime.InvokeVoidAsync(this.locked ? "Blazorify.lockScroll" : "Blazorify.unlockScroll");
+			}
+		}
+
+		public async ValueTask DisposeAsync() {
+			if (this.locked && this.jsRuntime is not null) {
+				try {
+					await this.jsRuntime.InvokeVoidAsync("Blazorify.unlockScroll");
+				} catch (JSDisconnectedException) {
+				}
+			}
+		}
+
 		public async Task Show() {
 			// TODO: Ensure to respect bootstrap's transition effects
 
@@ -67,6 +93,7 @@ namespace Blazorify.Bootstrap {
 			//await this.jsRuntime!.InvokeAsync<Window>(window => window.document.body.classList.add("modal-open"));
 
 			this.Shown = true;
+			this.backdrop = true;
 
 			// TODO: implement OnShown event
 
@@ -79,6 +106,7 @@ namespace Blazorify.Bootstrap {
 			// TODO: Ensure to respect bootstrap's transition effects
 
 			this.Shown = false;
+			this.backdrop = false;
 
 			// TODO: Remove .modal-open to the <body>
 			//await this.jsRuntime!.InvokeAsync<Window>(window => window.document.body.classList.re("modal-open"));
