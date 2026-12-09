@@ -54,6 +54,36 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// A second click on the toggle closes its menu, as in Bootstrap. The click closed the menu and then the
+	/// toggle flipped it open again, so a menu could only be closed by clicking elsewhere.
+	/// </summary>
+	[Fact]
+	public async Task ADropdown_ClosesOnASecondToggleClick() {
+		// A site that loads our script with a tag runs its click listener before Blazor's; that order showed the fault.
+		using (var http = new System.Net.Http.HttpClient()) {
+			var script = await http.GetStringAsync($"{this.host.Address}/_blazorify/bootstrap/scripts.js");
+
+			await this.context.AddInitScriptAsync(script);
+		}
+
+		await this.page.ReloadAsync();
+		await this.page.Locator("#ready").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
+
+		var menu = this.page.Locator("#menu .dropdown-menu");
+		var shown = new System.Text.RegularExpressions.Regex(@"\bshow\b");
+
+		await this.page.Locator("#menu .dropdown-toggle").ClickAsync();
+		await Assertions.Expect(menu).ToHaveClassAsync(shown);
+
+		await this.page.Locator("#menu .dropdown-toggle").ClickAsync();
+		await Assertions.Expect(menu).Not.ToHaveClassAsync(shown);
+
+		// The menu closed for a moment before it reopened, so it is checked again once that would have happened.
+		await this.page.WaitForTimeoutAsync(500);
+		await Assertions.Expect(menu).Not.ToHaveClassAsync(shown);
+	}
+
+	/// <summary>
 	/// A modal shown from code covers the page with a backdrop and stops it scrolling until it is hidden.
 	/// </summary>
 	[Fact]
