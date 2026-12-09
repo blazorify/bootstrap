@@ -151,5 +151,6 @@ namespace Blazorify.Bootstrap {
 		DateTimeLocal = 8,
 		Month = 9,
 		Week = 10,
+		Number = 11,
 	}
 }

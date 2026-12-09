@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 
@@ -105,16 +104,6 @@ namespace Blazorify.Bootstrap {
 
 				case String stringValue when (typeof(TValue) == typeof(DateTime) || typeof(TValue) == typeof(DateTime?)) && DateTime.TryParse(stringValue, out var dateTimeValue):
 					result = (TValue)(Object)dateTimeValue;
-					validationErrorMessage = null;
-					return true;
-
-				case String stringValue when (typeof(TValue) == typeof(DateOnly) || typeof(TValue) == typeof(DateOnly?)) && DateOnly.TryParse(stringValue, CultureInfo.InvariantCulture, out var dateValue):
-					result = (TValue)(Object)dateValue;
-					validationErrorMessage = null;
-					return true;
-
-				case String stringValue when (typeof(TValue) == typeof(TimeOnly) || typeof(TValue) == typeof(TimeOnly?)) && TimeOnly.TryParse(stringValue, CultureInfo.InvariantCulture, out var timeValue):
-					result = (TValue)(Object)timeValue;
 					validationErrorMessage = null;
 					return true;
 

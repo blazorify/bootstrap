@@ -74,4 +74,60 @@
 			CultureInfo.CurrentCulture = culture;
 		}
 	}
+
+	/// <summary>
+	/// Without a Type, the input type follows T: dates and times get their pickers and numbers a number input.
+	/// </summary>
+	[Fact]
+	public void NoType_FollowsT() {
+		Assert.Equal("text", this.TypeOf<String>());
+		Assert.Equal("date", this.TypeOf<DateOnly>());
+		Assert.Equal("date", this.TypeOf<DateOnly?>());
+		Assert.Equal("time", this.TypeOf<TimeOnly>());
+		Assert.Equal("time", this.TypeOf<TimeOnly?>());
+		Assert.Equal("datetime-local", this.TypeOf<DateTime>());
+		Assert.Equal("datetime-local", this.TypeOf<DateTimeOffset?>());
+		Assert.Equal("number", this.TypeOf<Int32>());
+		Assert.Equal("number", this.TypeOf<Int64?>());
+		Assert.Equal("number", this.TypeOf<Decimal>());
+		Assert.Equal("number", this.TypeOf<Double?>());
+	}
+
+	/// <summary>
+	/// A Type set by the developer wins over the one T suggests.
+	/// </summary>
+	[Fact]
+	public void AnExplicitType_WinsOverT() {
+		var cut = Render<BuiFormInputText<DateTime>>(p => p.Add(c => c.Type, InputType.Date));
+
+		Assert.Equal("date", cut.Find("input").GetAttribute("type"));
+	}
+
+	/// <summary>
+	/// A number input sends and takes invariant numbers whatever the server's culture, as BuiFormNumeric does.
+	/// </summary>
+	[Fact]
+	public void Numbers_UseInvariantNumbers() {
+		var culture = CultureInfo.CurrentCulture;
+		CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ro-RO");
+
+		try {
+			Decimal? value = null;
+			var cut = Render(@<BuiFormInputText T="Decimal?" @bind-Value="value" />);
+
+			cut.Find("input").Change("0.5");
+
+			Assert.Equal(0.5m, value);
+
+			var shown = Render<BuiFormInputText<Decimal?>>(p => p.Add(c => c.Value, 1234.5m));
+
+			Assert.Equal("1234.5", shown.Find("input").GetAttribute("value"));
+		} finally {
+			CultureInfo.CurrentCulture = culture;
+		}
+	}
+
+	private String? TypeOf<TValue>() {
+		return Render<BuiFormInputText<TValue>>().Find("input").GetAttribute("type");
+	}
 }
