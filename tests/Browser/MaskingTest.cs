@@ -124,6 +124,22 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// A number typed as fast as a paste-like keyboard sends it comes out whole. Typed without a pause between
+	/// keys, the field went empty and bound +373609123456.
+	/// </summary>
+	[Theory]
+	[InlineData("md", "069123456", "0691 23 456", "+37369123456")]
+	[InlineData("us", "5551234567", "$5,551,234,567.00", "5551234567")]
+	public async Task TypingWithoutPause_KeepsEveryKey(String id, String keys, String shown, String value) {
+		await this.page.Locator($"#{id}").ClickAsync();
+		await this.page.Keyboard.TypeAsync(keys);
+		await this.page.Keyboard.PressAsync("Tab");
+
+		await Assertions.Expect(this.page.Locator($"#{id}")).ToHaveValueAsync(shown);
+		await Assertions.Expect(this.page.Locator($"#{id}-value")).ToHaveTextAsync(value);
+	}
+
+	/// <summary>
 	/// A visitor whose country is unknown types +373, and the picker follows to Moldova.
 	/// </summary>
 	[Fact]
