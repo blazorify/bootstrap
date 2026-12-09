@@ -30,9 +30,28 @@
 		</BuiDropdownMenu>
 	</BuiDropdown>
 	</div>
+	<div id="sideways" class="mt-3 d-flex justify-content-center gap-5">
+	<div id="end">
+	<BuiDropdown Class="btn-group dropend">
+		<BuiDropdownToggle Variant="Variant.Secondary">End</BuiDropdownToggle>
+		<BuiDropdownMenu>
+			<BuiDropdownMenuItem>Item</BuiDropdownMenuItem>
+		</BuiDropdownMenu>
+	</BuiDropdown>
+	</div>
+	<div id="start">
+	<BuiDropdown Class="btn-group dropstart">
+		<BuiDropdownToggle Variant="Variant.Secondary">Start</BuiDropdownToggle>
+		<BuiDropdownMenu>
+			<BuiDropdownMenuItem>Item</BuiDropdownMenuItem>
+		</BuiDropdownMenu>
+	</BuiDropdown>
+	</div>
+	</div>
 	<output id="picked">@picked</output>
 	<button id="show" @onclick="() => modal!.Show()">Show</button>
 	<BuiModal @ref="modal">
+		<BuiModalHeader>Title</BuiModalHeader>
 		<BuiModalBody>Modal body</BuiModalBody>
 		<BuiModalFooter><button id="hide" @onclick="() => modal!.Hide()">Hide</button></BuiModalFooter>
 	</BuiModal>

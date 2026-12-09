@@ -30,4 +30,156 @@
 		cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".modal-backdrop")));
 		JSInterop.VerifyInvoke("Blazorify.unlockScroll");
 	}
+
+	/// <summary>
+	/// Show and Hide set the show class as well as the display, so a hidden modal no longer claims to be shown.
+	/// Hide left "modal fade show" on a display:none modal until its parent rendered again.
+	/// </summary>
+	[Fact]
+	public async Task ShowAndHide_SetTheShowClass() {
+		var cut = Render<BuiModal>(p => p.AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".modal").ClassList));
+
+		await cut.InvokeAsync(() => cut.Instance.Hide());
+
+		cut.WaitForAssertion(() => {
+			var modal = cut.Find(".modal");
+
+			Assert.DoesNotContain("show", modal.ClassList);
+			Assert.Contains("display: none", modal.GetAttribute("style"));
+		});
+	}
+
+	/// <summary>
+	/// A modal rendered in place with Shown set is part of the page, not over it, so the page still scrolls.
+	/// It locked the page from the moment it loaded.
+	/// </summary>
+	[Fact]
+	public void ShownInPlace_LeavesThePageScrolling() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.Shown, true).AddChildContent("Hello"));
+
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".modal").ClassList));
+
+		Assert.Empty(JSInterop.Invocations["Blazorify.lockScroll"]);
+	}
+
+	/// <summary>
+	/// A modal closed from its header stays closed when its parent renders again with the same Shown.
+	/// The parent's Shown="true" opened it again on the next render anywhere on the page.
+	/// </summary>
+	[Fact]
+	public async Task ClosedFromTheHeader_StaysClosedWhenTheParentRenders() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.Shown, true).AddChildContent<BuiModalHeader>(h => h.AddChildContent("Title")));
+
+		await cut.Find(".btn-close").ClickAsync(new());
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
+
+		cut.Render(p => p.Add(c => c.Shown, true).AddChildContent<BuiModalHeader>(h => h.AddChildContent("Title")));
+
+		cut.WaitForAssertion(() => {
+			var modal = cut.Find(".modal");
+
+			Assert.DoesNotContain("show", modal.ClassList);
+			Assert.Contains("display: none", modal.GetAttribute("style"));
+		});
+	}
+
+	/// <summary>
+	/// A modal opened through BuiModalService is over the page, so the page stops scrolling while it is open.
+	/// </summary>
+	[Fact]
+	public async Task FromTheService_LocksThePage() {
+		var provider = Render<BuiModalProvider>();
+		var service = Services.GetRequiredService<BuiModalService>();
+
+		await provider.InvokeAsync(() => service.Show<BuiText>());
+
+		provider.WaitForAssertion(() => JSInterop.VerifyInvoke("Blazorify.lockScroll"));
+	}
+
+	/// <summary>
+	/// A click on the backdrop, outside the dialog, closes a modal shown from code, as Bootstrap's does by default.
+	/// </summary>
+	[Fact]
+	public async Task ABackdropClick_ClosesIt() {
+		var cut = Render<BuiModal>(p => p.AddChildContent<BuiModalBody>(b => b.AddChildContent("Body")));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		await cut.Find(".modal").ClickAsync(new());
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
+	}
+
+	/// <summary>
+	/// Escape closes a modal shown from code, as Bootstrap's does by default.
+	/// </summary>
+	[Fact]
+	public async Task Escape_ClosesIt() {
+		var cut = Render<BuiModal>(p => p.AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		await cut.Find(".modal").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
+	}
+
+	/// <summary>
+	/// With StaticBackdrop, a backdrop click keeps the modal open and bounces it, as Bootstrap's static backdrop does.
+	/// </summary>
+	[Fact]
+	public async Task StaticBackdrop_KeepsItOpenAndBounces() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.StaticBackdrop, true).AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		var click = cut.Find(".modal").ClickAsync(new());
+
+		cut.WaitForAssertion(() => Assert.Contains("modal-static", cut.Find(".modal").ClassList));
+
+		await click;
+
+		var modal = cut.Find(".modal");
+
+		Assert.DoesNotContain("modal-static", modal.ClassList);
+		Assert.Contains("show", modal.ClassList);
+	}
+
+	/// <summary>
+	/// With Keyboard set to false, Escape leaves the modal open.
+	/// </summary>
+	[Fact]
+	public async Task KeyboardOff_EscapeKeepsItOpen() {
+		var cut = Render<BuiModal>(p => p.Add(c => c.Keyboard, false).AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		await cut.Find(".modal").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+
+		Assert.Contains("show", cut.Find(".modal").ClassList);
+	}
+
+	/// <summary>
+	/// A modal opened through BuiModalService takes StaticBackdrop and Keyboard from its options.
+	/// </summary>
+	[Fact]
+	public async Task FromTheService_TakesTheOptOuts() {
+		var provider = Render<BuiModalProvider>();
+		var service = Services.GetRequiredService<BuiModalService>();
+
+		await provider.InvokeAsync(() => service.Show<BuiText>(o => {
+			o.StaticBackdrop = true;
+			o.Keyboard = false;
+		}));
+
+		var modal = provider.FindComponent<BuiModal>().Instance;
+
+		Assert.True(modal.StaticBackdrop);
+		Assert.False(modal.Keyboard);
+	}
 }

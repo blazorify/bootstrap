@@ -2,9 +2,11 @@
 @inherits BuiComponentBase
 
 @if (modalService != null && modalService.ModalFragments.Count > 0) {
-	foreach (var modalFragment in modalService.ModalFragments) {
-		@modalFragment
-	}
+	<CascadingValue Name="BuiModalProvider" Value="true" IsFixed="true">
+		@foreach (var modalFragment in modalService.ModalFragments) {
+			@modalFragment
+		}
+	</CascadingValue>
 
 	<div class="modal-backdrop fade show"></div>
 }
