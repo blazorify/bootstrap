@@ -1,0 +1,36 @@
+@using System
+@using System.Linq
+@using System.Threading.Tasks
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiCarouselTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// Autoplay stops when the renderer disposes the carousel. The carousel was never disposable, so its timer kept
+	/// sliding after the visitor left the page, and the script call it made on a closed circuit ended the server process.
+	/// </summary>
+	[Fact]
+	public async Task Dispose_StopsAutoplay() {
+		var cut = Render(
+			@<BuiCarousel Duration="TimeSpan.FromMilliseconds(50)">
+				<BuiCarouselItem>One</BuiCarouselItem>
+				<BuiCarouselItem>Two</BuiCarouselItem>
+			</BuiCarousel>
+		);
+
+		cut.WaitForState(() => JSInterop.Invocations.Any(i => i.Identifier == "eval"), TimeSpan.FromSeconds(5));
+
+		var carousel = (IDisposable)cut.FindComponent<BuiCarousel>().Instance;
+		await cut.InvokeAsync(carousel.Dispose);
+		await Task.Delay(100);
+		var slides = JSInterop.Invocations.Count(i => i.Identifier == "eval");
+
+		await Task.Delay(1500);
+
+		Assert.Equal(slides, JSInterop.Invocations.Count(i => i.Identifier == "eval"));
+	}
+}

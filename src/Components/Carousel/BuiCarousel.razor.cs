@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace Blazorify.Bootstrap {
-	public partial class BuiCarousel : BuiContentComponentBase {
+	public partial class BuiCarousel : BuiContentComponentBase, IDisposable {
 		private TimeSpan transitionDelay = TimeSpan.FromSeconds(0.6);
 
 		private Boolean isSliding = false;
@@ -16,7 +16,8 @@ namespace Blazorify.Bootstrap {
 		private List<BuiCarouselItem> items = [];
 
 		private Int32 activeItemIndex = 0;
-		private Timer autoplayTimer = new Timer();
+		private readonly Timer autoplayTimer = new Timer();
+		private Boolean disposed = false;
 
 		[Inject]
 		private IJSRuntime? jsRuntime { get; set; }
@@ -57,7 +58,7 @@ namespace Blazorify.Bootstrap {
 
 				if (this.Autoplay) {
 					this.autoplayTimer.Interval = this.Duration.TotalMilliseconds;
-					this.autoplayTimer.Elapsed += async (e, a) => await this.OnSlideNext();
+					this.autoplayTimer.Elapsed += this.OnAutoplayElapsed;
 					this.autoplayTimer.Start();
 				}
 			}
@@ -154,6 +155,17 @@ namespace Blazorify.Bootstrap {
 			await this.InvokeAsync(this.StateHasChanged);
 		}
 
+		// The timer calls this off the renderer's thread, and an exception escaping an async void handler ends the
+		// process. A slide still running when the visitor leaves fails on the closed circuit; that is expected.
+		private async void OnAutoplayElapsed(Object? sender, ElapsedEventArgs e) {
+			try {
+				await this.InvokeAsync(this.OnSlideNext);
+			} catch (JSDisconnectedException) {
+			} catch (TaskCanceledException) {
+			} catch (ObjectDisposedException) {
+			}
+		}
+
 		private async Task OnSlidePrev() {
 			await this.OnSlideTo(this.activeItemIndex - 1);
 		}
@@ -175,13 +187,19 @@ namespace Blazorify.Bootstrap {
 		}
 
 		private void HandleMouseOut() {
-			if (this.Autoplay) {
+			if (this.Autoplay && !this.disposed) {
 				this.autoplayTimer.Start();
 			}
 		}
 
+		/// <summary>
+		/// Stops autoplay, so the carousel never slides after it has left the page.
+		/// </summary>
 		public void Dispose() {
-			this.autoplayTimer?.Dispose();
+			this.disposed = true;
+			this.autoplayTimer.Elapsed -= this.OnAutoplayElapsed;
+			this.autoplayTimer.Stop();
+			this.autoplayTimer.Dispose();
 		}
 	}
 }
