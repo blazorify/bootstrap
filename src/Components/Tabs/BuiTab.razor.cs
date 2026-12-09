@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace Blazorify.Bootstrap {
 	public partial class BuiTab : BuiContentComponentBase {
+		private Boolean declaredActive = false;
+		private Boolean active = false;
+
 		[CascadingParameter]
 		private BuiTabs? Tabs { get; set; }
 
@@ -23,9 +26,23 @@ namespace Blazorify.Bootstrap {
 			await this.Tabs.AddTab(this);
 		}
 
+		protected override async Task OnParametersSetAsync() {
+			// BuiTabs re-renders its tabs on every switch, which hands each one its Active from the markup again.
+			// Only a change in the markup's value overrides the tab chosen since.
+			if (this.Active == this.declaredActive) {
+				this.Active = this.active;
+			} else {
+				this.declaredActive = this.Active;
+				this.active = this.Active;
+			}
+
+			await base.OnParametersSetAsync();
+		}
+
 		public async Task SetActive(Boolean active) {
 			if (this.Active != active) {
 				this.Active = active;
+				this.active = active;
 
 				await this.InvokeAsync(this.StateHasChanged);
 			}
