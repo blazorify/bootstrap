@@ -1,7 +1,7 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiInputComponentBase<String>
 
-<textarea type="text"
+<textarea @attributes="AdditionalAttributes" type="text"
 		  class="form-control @ClassList"
 		  data-bs-theme="@ThemeAttribute"
 		  style="@Style"

@@ -1,7 +1,7 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<li class="breadcrumb-item @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+<li @attributes="AdditionalAttributes" class="breadcrumb-item @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
 	@if (!String.IsNullOrWhiteSpace(Href)) {
 		<a href="@Href">@ChildContent</a>
 	} else {

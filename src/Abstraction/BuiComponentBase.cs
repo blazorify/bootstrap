@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -18,6 +19,13 @@ namespace Blazorify.Bootstrap {
 
 		[Parameter]
 		public String? Style { get; set; }
+
+		/// <summary>
+		/// Attributes the component has no parameter for, such as <c>aria-*</c>, <c>data-*</c>, <c>title</c> or
+		/// <c>min</c>, rendered on its main element; on a form field, on the input itself.
+		/// </summary>
+		[Parameter(CaptureUnmatchedValues = true)]
+		public IReadOnlyDictionary<String, Object>? AdditionalAttributes { get; set; }
 
 		[Parameter]
 		[BindClass("border", Border.All)]

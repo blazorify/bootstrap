@@ -2,7 +2,7 @@
 @inherits BuiContentComponentBase
 @typeparam TModel
 
-<form class="@ClassList" data-bs-theme="@ThemeAttribute" style="@Style" @onsubmit="@(async (args) => await HandleSubmit(args))">
+<form @attributes="AdditionalAttributes" class="@ClassList" data-bs-theme="@ThemeAttribute" style="@Style" @onsubmit="@(async (args) => await HandleSubmit(args))">
 	<CascadingValue Value="this">
 		@ChildContent
 	</CascadingValue>

@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiLink
 
-<a class="dropdown-item @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" href="@Href" @onclick="HandleClick" role="button">
+<a @attributes="AdditionalAttributes" class="dropdown-item @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" href="@Href" @onclick="HandleClick" role="button">
 	@ChildContent
 </a>

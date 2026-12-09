@@ -2,7 +2,7 @@
 @inherits BuiInputComponentBase<Boolean>
 
 <div class="form-check form-switch @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
-	<input type="checkbox"
+	<input @attributes="AdditionalAttributes" type="checkbox"
 		   class="form-check-input"
 		   id="@ID"
 		   name="@Name"

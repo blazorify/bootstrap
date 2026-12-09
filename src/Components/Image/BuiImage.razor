@@ -3,7 +3,7 @@
 
 <picture class="@Class" data-bs-theme="@ThemeAttribute">
 	@if (HasLoadingError == false) {
-		<img id="@ID"
+		<img @attributes="AdditionalAttributes" id="@ID"
 			 class="img-fluid"
 			 style="@Style"
 			 src="@Source"

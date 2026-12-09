@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<table class="table @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+<table @attributes="AdditionalAttributes" class="table @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
 	@ChildContent
 </table>

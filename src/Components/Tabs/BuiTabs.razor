@@ -14,7 +14,7 @@
 		</nav>
 	}
 
-	<nav class="tab-content @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+	<nav @attributes="AdditionalAttributes" class="tab-content @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
 		@foreach (var tab in tabs) {
 			<div class="tab-pane fade @tab.GetClassList()" data-bs-theme="@tab.ThemeAttribute">
 				@tab.ChildContent

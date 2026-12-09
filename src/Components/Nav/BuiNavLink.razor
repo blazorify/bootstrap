@@ -1,6 +1,6 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<a class="nav-link @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" href="@Href" aria-current='@(current ? "page" : null)' @onclick="OnClick">
+<a @attributes="AdditionalAttributes" class="nav-link @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" href="@Href" aria-current='@(current ? "page" : null)' @onclick="OnClick">
 	@ChildContent
 </a>

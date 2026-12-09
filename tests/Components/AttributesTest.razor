@@ -1,0 +1,83 @@
+@using System
+@using Microsoft.Extensions.DependencyInjection
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public AttributesTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+		Services.AddSingleton<BuiModalService>();
+	}
+
+	/// <summary>
+	/// Any attribute a developer passes reaches the component's main element, and a field's reaches the input itself.
+	/// No component accepted aria-*, data-*, title, min, max or step, so Website could not label or test them.
+	/// </summary>
+	[Theory]
+	[InlineData("button", "button")]
+	[InlineData("link", "a")]
+	[InlineData("text", "p")]
+	[InlineData("icon", "i")]
+	[InlineData("badge", "span")]
+	[InlineData("alert", "div")]
+	[InlineData("card", "div")]
+	[InlineData("card-image", "img")]
+	[InlineData("nav-link", "a")]
+	[InlineData("navbar", "nav")]
+	[InlineData("table", "table")]
+	[InlineData("modal", "div")]
+	[InlineData("input", "input")]
+	[InlineData("numeric", "input")]
+	[InlineData("money", "input")]
+	[InlineData("phone", "input")]
+	[InlineData("text-area", "textarea")]
+	[InlineData("select", "select")]
+	[InlineData("checkbox", "input")]
+	[InlineData("switch", "input")]
+	[InlineData("autocomplete", "input")]
+	public void AnAttribute_ReachesTheMainElement(String component, String element) {
+		var cut = Render(
+			@<div>
+				@switch (component) {
+					case "button": <BuiButton data-probe="x" aria-label="Save">Save</BuiButton> break;
+					case "link": <BuiLink Href="/a" data-probe="x" title="A">A</BuiLink> break;
+					case "text": <BuiText data-probe="x">Text</BuiText> break;
+					case "icon": <BuiIcon Icon="github" data-probe="x" aria-hidden="true" /> break;
+					case "badge": <BuiBadge data-probe="x">1</BuiBadge> break;
+					case "alert": <BuiAlert data-probe="x">Alert</BuiAlert> break;
+					case "card": <BuiCard data-probe="x">Card</BuiCard> break;
+					case "card-image": <BuiCardImage Source="/a.png" data-probe="x" loading="lazy" /> break;
+					case "nav-link": <BuiNavLink Href="/a" data-probe="x">A</BuiNavLink> break;
+					case "navbar": <BuiNavbar data-probe="x" aria-label="Main" /> break;
+					case "table": <BuiTable data-probe="x" /> break;
+					case "modal": <BuiModal data-probe="x" aria-labelledby="title" /> break;
+					case "input": <BuiFormInputText T="String" data-probe="x" spellcheck="false" maxlength="40" /> break;
+					case "numeric": <BuiFormNumeric T="Int32" data-probe="x" min="1" max="10" step="1" /> break;
+					case "money": <BuiFormMoney T="Decimal?" data-probe="x" /> break;
+					case "phone": <BuiFormPhone Country="MD" data-probe="x" autocomplete="tel" /> break;
+					case "text-area": <BuiFormTextArea data-probe="x" maxlength="200" /> break;
+					case "select": <BuiFormSelect T="String" data-probe="x" /> break;
+					case "checkbox": <BuiFormCheckBox data-probe="x" aria-describedby="terms" /> break;
+					case "switch": <BuiFormSwitch data-probe="x" /> break;
+					case "autocomplete": <BuiFormAutoComplete T="String" Items="@(new[] { "a" })" OptionValue="s => s" OptionLabel="s => s" data-probe="x" /> break;
+				}
+			</div>
+		);
+
+		var found = cut.FindAll("[data-probe=x]");
+
+		Assert.Single(found);
+		Assert.Equal(element, found[0].TagName.ToLowerInvariant());
+	}
+
+	[Fact]
+	public void ANumberField_TakesItsRange() {
+		var cut = Render(@<BuiFormNumeric T="Int32" min="1" max="10" step="2" />);
+
+		var input = cut.Find("input");
+
+		Assert.Equal("1", input.GetAttribute("min"));
+		Assert.Equal("10", input.GetAttribute("max"));
+		Assert.Equal("2", input.GetAttribute("step"));
+	}
+}

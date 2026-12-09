@@ -2,7 +2,7 @@
 @inherits BuiComponentBase
 
 @if (Dropdown) {
-	<BuiDropdown Class="@($"bui-theme-toggle {ClassList}")" Style="@Style" Theme="Theme">
+	<BuiDropdown @attributes="AdditionalAttributes" Class="@($"bui-theme-toggle {ClassList}")" Style="@Style" Theme="Theme">
 		<BuiDropdownToggle Variant="Variant" Size="Size" Caret="Caret" Class="d-inline-flex align-items-center gap-2">
 			@ToggleContent
 		</BuiDropdownToggle>
@@ -20,7 +20,7 @@
 		</BuiDropdownMenu>
 	</BuiDropdown>
 } else {
-	<BuiButton Class="@($"bui-theme-toggle d-inline-flex align-items-center gap-2 {ClassList}")" Style="@Style" Theme="Theme" Variant="Variant" Size="Size" OnClick="@(async () => await CycleAsync())">
+	<BuiButton @attributes="AdditionalAttributes" Class="@($"bui-theme-toggle d-inline-flex align-items-center gap-2 {ClassList}")" Style="@Style" Theme="Theme" Variant="Variant" Size="Size" OnClick="@(async () => await CycleAsync())">
 		@ToggleContent
 	</BuiButton>
 }
