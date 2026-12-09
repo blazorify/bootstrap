@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Blazorify.Bootstrap.Attributes;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 
 namespace Blazorify.Bootstrap {
@@ -9,6 +10,7 @@ namespace Blazorify.Bootstrap {
 		// A modal shown from code brings its own backdrop; BuiModalProvider draws the one for the service's modals.
 		private Boolean backdrop;
 		private Boolean locked;
+		private ElementReference element;
 		private Boolean declaredShown = false;
 		private Boolean shown = false;
 
@@ -90,6 +92,24 @@ namespace Blazorify.Bootstrap {
 
 				await this.jsRuntime.InvokeAsync<IJSObjectReference>("import", "./_blazorify/bootstrap/scripts.js");
 				await this.jsRuntime.InvokeVoidAsync(this.locked ? "Blazorify.lockScroll" : "Blazorify.unlockScroll");
+
+				// Bootstrap focuses the modal it shows, so Escape reaches it.
+				if (this.locked) {
+					await this.element.FocusAsync();
+				}
+			}
+		}
+
+		// The dialog stops its own clicks, so a click that gets here landed on the backdrop around it.
+		private async Task HandleBackdropClick() {
+			if (this.locked) {
+				await this.Close();
+			}
+		}
+
+		private async Task HandleKeyDown(KeyboardEventArgs args) {
+			if (this.locked && args.Key == "Escape") {
+				await this.Close();
 			}
 		}
 

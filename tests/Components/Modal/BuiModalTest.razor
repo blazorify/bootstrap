@@ -100,4 +100,32 @@
 
 		provider.WaitForAssertion(() => JSInterop.VerifyInvoke("Blazorify.lockScroll"));
 	}
+
+	/// <summary>
+	/// A click on the backdrop, outside the dialog, closes a modal shown from code, as Bootstrap's does by default.
+	/// </summary>
+	[Fact]
+	public async Task ABackdropClick_ClosesIt() {
+		var cut = Render<BuiModal>(p => p.AddChildContent<BuiModalBody>(b => b.AddChildContent("Body")));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		await cut.Find(".modal").ClickAsync(new());
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
+	}
+
+	/// <summary>
+	/// Escape closes a modal shown from code, as Bootstrap's does by default.
+	/// </summary>
+	[Fact]
+	public async Task Escape_ClosesIt() {
+		var cut = Render<BuiModal>(p => p.AddChildContent("Hello"));
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+
+		await cut.Find(".modal").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".modal").ClassList));
+	}
 }

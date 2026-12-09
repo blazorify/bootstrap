@@ -115,4 +115,29 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 		await Assertions.Expect(this.page.Locator(".modal")).Not.ToHaveClassAsync(new Regex(@"\bshow\b"));
 		await Assertions.Expect(this.page.Locator(".modal")).ToBeHiddenAsync();
 	}
+
+	/// <summary>
+	/// A click on the backdrop and the Escape key each close a modal shown from code, as in Bootstrap; a click
+	/// inside the dialog does not. Neither did anything.
+	/// </summary>
+	[Fact]
+	public async Task AModal_ClosesOnABackdropClickAndOnEscape() {
+		await this.page.Locator("#show").ClickAsync();
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeVisibleAsync();
+
+		await this.page.Locator(".modal-body").ClickAsync();
+		await this.page.WaitForTimeoutAsync(300);
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeVisibleAsync();
+
+		await this.page.Mouse.ClickAsync(5, 5);
+
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeHiddenAsync();
+
+		await this.page.Locator("#show").ClickAsync();
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeVisibleAsync();
+
+		await this.page.Keyboard.PressAsync("Escape");
+
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeHiddenAsync();
+	}
 }
