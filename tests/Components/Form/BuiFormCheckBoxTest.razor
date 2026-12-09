@@ -1,0 +1,24 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Ticking the box reports the new value. The browser sends a checkbox's change as a Boolean, which the
+	/// value parser did not accept, so ValueChanged and OnChange never fired and @bind-Value stayed false.
+	/// </summary>
+	[Fact]
+	public void Change_ReportsTheNewValue() {
+		var changed = default(Boolean?);
+		var reported = default(Boolean?);
+
+		var cut = Render(
+			@<BuiFormCheckBox Value="false" ValueChanged="@((Boolean v) => changed = v)" OnChange="@((Boolean v) => reported = v)">Agree</BuiFormCheckBox>
+		);
+
+		cut.Find("input").Change(true);
+
+		Assert.True(changed);
+		Assert.True(reported);
+	}
+}

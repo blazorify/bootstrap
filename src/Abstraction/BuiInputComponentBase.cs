@@ -112,6 +112,11 @@ namespace Blazorify.Bootstrap {
 					validationErrorMessage = null;
 					return true;
 
+				case Boolean booleanValue when typeof(TValue) == typeof(Boolean) || typeof(TValue) == typeof(Boolean?):
+					result = (TValue)(Object)booleanValue;
+					validationErrorMessage = null;
+					return true;
+
 				case String stringValue when typeof(TValue).IsEnum && Enum.TryParse(typeof(TValue), stringValue, ignoreCase: true, out var enumValue):
 					result = (TValue)enumValue!;
 					validationErrorMessage = null;
