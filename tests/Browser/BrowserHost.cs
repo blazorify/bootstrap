@@ -44,7 +44,10 @@ public sealed class BrowserHost : IAsyncLifetime {
 
 		this.Address = this.app.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
 		this.playwright = await Playwright.CreateAsync();
-		this.Browser = await this.playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Channel = "chrome", Headless = true });
+		// Chrome by default; BLAZORIFY_ENGINE=webkit runs the same tests in WebKit, which is where Safari's quirks show.
+		this.Browser = Environment.GetEnvironmentVariable("BLAZORIFY_ENGINE") == "webkit"
+			? await this.playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true })
+			: await this.playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Channel = "chrome", Headless = true });
 	}
 
 	public async Task DisposeAsync() {
