@@ -171,6 +171,9 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 		await this.page.Locator("#show").ClickAsync();
 		await Assertions.Expect(this.page.Locator(".modal")).ToBeVisibleAsync();
 
+		// The modal takes focus after it renders; a key pressed before that goes to the page, as in Bootstrap.
+		await Assertions.Expect(this.page.Locator(".modal")).ToBeFocusedAsync();
+
 		await this.page.Keyboard.PressAsync("Escape");
 
 		await Assertions.Expect(this.page.Locator(".modal")).ToBeHiddenAsync();
