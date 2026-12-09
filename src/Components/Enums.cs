@@ -135,4 +135,21 @@ namespace Blazorify.Bootstrap {
 		National = 0,
 		International = 1,
 	}
+
+	/// <summary>
+	/// The HTML type of a text-like input: the kinds of <c>.form-control</c> that have no component of their own.
+	/// </summary>
+	public enum InputType {
+		Text = 0,
+		Color = 1,
+		Email = 2,
+		Url = 3,
+		Search = 4,
+		Tel = 5,
+		Date = 6,
+		Time = 7,
+		DateTimeLocal = 8,
+		Month = 9,
+		Week = 10,
+	}
 }

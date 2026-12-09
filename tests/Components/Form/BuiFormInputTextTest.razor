@@ -1,0 +1,77 @@
+@using System
+@using System.Globalization
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Type renders the HTML input type it names; the default stays a text input.
+	/// </summary>
+	[Theory]
+	[InlineData(InputType.Text, "text")]
+	[InlineData(InputType.Color, "color")]
+	[InlineData(InputType.Email, "email")]
+	[InlineData(InputType.Url, "url")]
+	[InlineData(InputType.Search, "search")]
+	[InlineData(InputType.Tel, "tel")]
+	[InlineData(InputType.Date, "date")]
+	[InlineData(InputType.Time, "time")]
+	[InlineData(InputType.DateTimeLocal, "datetime-local")]
+	[InlineData(InputType.Month, "month")]
+	[InlineData(InputType.Week, "week")]
+	public void Type_RendersTheInputType(InputType type, String expected) {
+		var cut = Render<BuiFormInputText<String>>(p => p.Add(c => c.Type, type));
+
+		Assert.Equal(expected, cut.Find("input").GetAttribute("type"));
+	}
+
+	/// <summary>
+	/// A colour input carries Bootstrap's form-control-color, as Bootstrap's Color example writes it; no other type does.
+	/// </summary>
+	[Fact]
+	public void Color_AddsTheColorClass() {
+		var color = Render<BuiFormInputText<String>>(p => p.Add(c => c.Type, InputType.Color).Add(c => c.Value, "#563d7c"));
+		var text = Render<BuiFormInputText<String>>();
+
+		Assert.Contains("form-control-color", color.Find("input").ClassList);
+		Assert.Equal("#563d7c", color.Find("input").GetAttribute("value"));
+		Assert.DoesNotContain("form-control-color", text.Find("input").ClassList);
+	}
+
+	/// <summary>
+	/// Date and time inputs send and take the browser's own formats whatever the server's culture.
+	/// </summary>
+	[Fact]
+	public void DatesAndTimes_UseTheInputFormats() {
+		var culture = CultureInfo.CurrentCulture;
+		CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ro-RO");
+
+		try {
+			DateOnly? day = null;
+			TimeOnly? at = null;
+			DateTime? when = null;
+
+			var dayInput = Render(@<BuiFormInputText T="DateOnly?" Type="InputType.Date" @bind-Value="day" />);
+			var atInput = Render(@<BuiFormInputText T="TimeOnly?" Type="InputType.Time" @bind-Value="at" />);
+			var whenInput = Render(@<BuiFormInputText T="DateTime?" Type="InputType.DateTimeLocal" @bind-Value="when" />);
+
+			dayInput.Find("input").Change("2026-12-09");
+			atInput.Find("input").Change("14:30");
+			whenInput.Find("input").Change("2026-12-09T14:30");
+
+			Assert.Equal(new DateOnly(2026, 12, 9), day);
+			Assert.Equal(new TimeOnly(14, 30), at);
+			Assert.Equal(new DateTime(2026, 12, 9, 14, 30, 0), when);
+
+			var shownDay = Render<BuiFormInputText<DateOnly?>>(p => p.Add(c => c.Type, InputType.Date).Add(c => c.Value, new DateOnly(2026, 12, 9)));
+			var shownAt = Render<BuiFormInputText<TimeOnly?>>(p => p.Add(c => c.Type, InputType.Time).Add(c => c.Value, new TimeOnly(14, 30)));
+			var shownWhen = Render<BuiFormInputText<DateTime?>>(p => p.Add(c => c.Type, InputType.DateTimeLocal).Add(c => c.Value, new DateTime(2026, 12, 9, 14, 30, 0)));
+
+			Assert.Equal("2026-12-09", shownDay.Find("input").GetAttribute("value"));
+			Assert.Equal("14:30", shownAt.Find("input").GetAttribute("value"));
+			Assert.Equal("2026-12-09T14:30", shownWhen.Find("input").GetAttribute("value"));
+		} finally {
+			CultureInfo.CurrentCulture = culture;
+		}
+	}
+}
