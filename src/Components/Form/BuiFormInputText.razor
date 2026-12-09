@@ -2,14 +2,14 @@
 @inherits BuiInputComponentBase<T>
 @typeparam T
 
-<input @attributes="AdditionalAttributes" type="text"
+<input @attributes="AdditionalAttributes" type="@TypeAttribute"
 	   class="form-control @ClassList"
 	   data-bs-theme="@ThemeAttribute"
 	   style="@Style"
 	   id="@ID"
 	   name="@Name"
 	   placeholder="@Placeholder"
-	   value="@Value"
+	   value="@ValueAttribute"
 	   disabled="@Disabled"
 	   readonly="@ReadOnly"
 	   required="@Required"

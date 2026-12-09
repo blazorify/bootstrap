@@ -1,0 +1,133 @@
+@using System
+@using System.Globalization
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	/// <summary>
+	/// Type renders the HTML input type it names; the default stays a text input.
+	/// </summary>
+	[Theory]
+	[InlineData(InputType.Text, "text")]
+	[InlineData(InputType.Color, "color")]
+	[InlineData(InputType.Email, "email")]
+	[InlineData(InputType.Url, "url")]
+	[InlineData(InputType.Search, "search")]
+	[InlineData(InputType.Tel, "tel")]
+	[InlineData(InputType.Date, "date")]
+	[InlineData(InputType.Time, "time")]
+	[InlineData(InputType.DateTimeLocal, "datetime-local")]
+	[InlineData(InputType.Month, "month")]
+	[InlineData(InputType.Week, "week")]
+	public void Type_RendersTheInputType(InputType type, String expected) {
+		var cut = Render<BuiFormInputText<String>>(p => p.Add(c => c.Type, type));
+
+		Assert.Equal(expected, cut.Find("input").GetAttribute("type"));
+	}
+
+	/// <summary>
+	/// A colour input carries Bootstrap's form-control-color, as Bootstrap's Color example writes it; no other type does.
+	/// </summary>
+	[Fact]
+	public void Color_AddsTheColorClass() {
+		var color = Render<BuiFormInputText<String>>(p => p.Add(c => c.Type, InputType.Color).Add(c => c.Value, "#563d7c"));
+		var text = Render<BuiFormInputText<String>>();
+
+		Assert.Contains("form-control-color", color.Find("input").ClassList);
+		Assert.Equal("#563d7c", color.Find("input").GetAttribute("value"));
+		Assert.DoesNotContain("form-control-color", text.Find("input").ClassList);
+	}
+
+	/// <summary>
+	/// Date and time inputs send and take the browser's own formats whatever the server's culture.
+	/// </summary>
+	[Fact]
+	public void DatesAndTimes_UseTheInputFormats() {
+		var culture = CultureInfo.CurrentCulture;
+		CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ro-RO");
+
+		try {
+			DateOnly? day = null;
+			TimeOnly? at = null;
+			DateTime? when = null;
+
+			var dayInput = Render(@<BuiFormInputText T="DateOnly?" Type="InputType.Date" @bind-Value="day" />);
+			var atInput = Render(@<BuiFormInputText T="TimeOnly?" Type="InputType.Time" @bind-Value="at" />);
+			var whenInput = Render(@<BuiFormInputText T="DateTime?" Type="InputType.DateTimeLocal" @bind-Value="when" />);
+
+			dayInput.Find("input").Change("2026-12-09");
+			atInput.Find("input").Change("14:30");
+			whenInput.Find("input").Change("2026-12-09T14:30");
+
+			Assert.Equal(new DateOnly(2026, 12, 9), day);
+			Assert.Equal(new TimeOnly(14, 30), at);
+			Assert.Equal(new DateTime(2026, 12, 9, 14, 30, 0), when);
+
+			var shownDay = Render<BuiFormInputText<DateOnly?>>(p => p.Add(c => c.Type, InputType.Date).Add(c => c.Value, new DateOnly(2026, 12, 9)));
+			var shownAt = Render<BuiFormInputText<TimeOnly?>>(p => p.Add(c => c.Type, InputType.Time).Add(c => c.Value, new TimeOnly(14, 30)));
+			var shownWhen = Render<BuiFormInputText<DateTime?>>(p => p.Add(c => c.Type, InputType.DateTimeLocal).Add(c => c.Value, new DateTime(2026, 12, 9, 14, 30, 0)));
+
+			Assert.Equal("2026-12-09", shownDay.Find("input").GetAttribute("value"));
+			Assert.Equal("14:30", shownAt.Find("input").GetAttribute("value"));
+			Assert.Equal("2026-12-09T14:30", shownWhen.Find("input").GetAttribute("value"));
+		} finally {
+			CultureInfo.CurrentCulture = culture;
+		}
+	}
+
+	/// <summary>
+	/// Without a Type, the input type follows T: dates and times get their pickers and numbers a number input.
+	/// </summary>
+	[Fact]
+	public void NoType_FollowsT() {
+		Assert.Equal("text", this.TypeOf<String>());
+		Assert.Equal("date", this.TypeOf<DateOnly>());
+		Assert.Equal("date", this.TypeOf<DateOnly?>());
+		Assert.Equal("time", this.TypeOf<TimeOnly>());
+		Assert.Equal("time", this.TypeOf<TimeOnly?>());
+		Assert.Equal("datetime-local", this.TypeOf<DateTime>());
+		Assert.Equal("datetime-local", this.TypeOf<DateTimeOffset?>());
+		Assert.Equal("number", this.TypeOf<Int32>());
+		Assert.Equal("number", this.TypeOf<Int64?>());
+		Assert.Equal("number", this.TypeOf<Decimal>());
+		Assert.Equal("number", this.TypeOf<Double?>());
+	}
+
+	/// <summary>
+	/// A Type set by the developer wins over the one T suggests.
+	/// </summary>
+	[Fact]
+	public void AnExplicitType_WinsOverT() {
+		var cut = Render<BuiFormInputText<DateTime>>(p => p.Add(c => c.Type, InputType.Date));
+
+		Assert.Equal("date", cut.Find("input").GetAttribute("type"));
+	}
+
+	/// <summary>
+	/// A number input sends and takes invariant numbers whatever the server's culture, as BuiFormNumeric does.
+	/// </summary>
+	[Fact]
+	public void Numbers_UseInvariantNumbers() {
+		var culture = CultureInfo.CurrentCulture;
+		CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ro-RO");
+
+		try {
+			Decimal? value = null;
+			var cut = Render(@<BuiFormInputText T="Decimal?" @bind-Value="value" />);
+
+			cut.Find("input").Change("0.5");
+
+			Assert.Equal(0.5m, value);
+
+			var shown = Render<BuiFormInputText<Decimal?>>(p => p.Add(c => c.Value, 1234.5m));
+
+			Assert.Equal("1234.5", shown.Find("input").GetAttribute("value"));
+		} finally {
+			CultureInfo.CurrentCulture = culture;
+		}
+	}
+
+	private String? TypeOf<TValue>() {
+		return Render<BuiFormInputText<TValue>>().Find("input").GetAttribute("type");
+	}
+}
