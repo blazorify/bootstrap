@@ -98,4 +98,25 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 		await Assertions.Expect(this.page.Locator(".modal-backdrop")).ToHaveCountAsync(0);
 		await Assertions.Expect(this.page.Locator("body")).ToHaveCSSAsync("overflow", "visible");
 	}
+
+	/// <summary>
+	/// A menu in a button group opens beside its toggle, below it or above it for a dropup, as Bootstrap places
+	/// it. It opened on top of its own toggle, so a second click landed on the first item.
+	/// </summary>
+	[Theory]
+	[InlineData("#grouped", false)]
+	[InlineData("#up", true)]
+	public async Task AGroupedMenu_OpensClearOfItsToggle(String dropdown, Boolean up) {
+		await this.page.Locator($"{dropdown} .dropdown-toggle").ClickAsync();
+		await Assertions.Expect(this.page.Locator($"{dropdown} .dropdown-menu")).ToBeVisibleAsync();
+
+		var toggle = (await this.page.Locator($"{dropdown} .dropdown-toggle").BoundingBoxAsync())!;
+		var menu = (await this.page.Locator($"{dropdown} .dropdown-menu").BoundingBoxAsync())!;
+
+		if (up) {
+			Assert.True(menu.Y + menu.Height <= toggle.Y, $"menu bottom {menu.Y + menu.Height} is below toggle top {toggle.Y}");
+		} else {
+			Assert.True(menu.Y >= toggle.Y + toggle.Height, $"menu top {menu.Y} is above toggle bottom {toggle.Y + toggle.Height}");
+		}
+	}
 }

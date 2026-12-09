@@ -14,6 +14,22 @@
 		</BuiDropdownMenu>
 	</BuiDropdown>
 	</div>
+	<div id="grouped" class="mt-3">
+	<BuiDropdown Class="btn-group">
+		<BuiDropdownToggle Variant="Variant.Secondary">Grouped</BuiDropdownToggle>
+		<BuiDropdownMenu>
+			<BuiDropdownMenuItem>Item</BuiDropdownMenuItem>
+		</BuiDropdownMenu>
+	</BuiDropdown>
+	</div>
+	<div id="up" class="mt-5 pt-5">
+	<BuiDropdown Class="btn-group dropup">
+		<BuiDropdownToggle Variant="Variant.Secondary">Up</BuiDropdownToggle>
+		<BuiDropdownMenu>
+			<BuiDropdownMenuItem>Item</BuiDropdownMenuItem>
+		</BuiDropdownMenu>
+	</BuiDropdown>
+	</div>
 	<output id="picked">@picked</output>
 	<button id="show" @onclick="() => modal!.Show()">Show</button>
 	<BuiModal @ref="modal">
