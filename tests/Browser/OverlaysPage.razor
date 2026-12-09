@@ -1,0 +1,23 @@
+@page "/overlays"
+@namespace Blazorify.Bootstrap.Tests.Browser
+
+<main class="container py-3" style="min-height: 300vh">
+	@if (ready)
+	{
+		<span id="ready"></span>
+	}
+	<div id="menu">
+	<BuiDropdown>
+		<BuiDropdownToggle Variant="Variant.Secondary">Menu</BuiDropdownToggle>
+		<BuiDropdownMenu>
+			<BuiDropdownMenuItem OnClick="() => picked++">Pick</BuiDropdownMenuItem>
+		</BuiDropdownMenu>
+	</BuiDropdown>
+	</div>
+	<output id="picked">@picked</output>
+	<button id="show" @onclick="() => modal!.Show()">Show</button>
+	<BuiModal @ref="modal">
+		<BuiModalBody>Modal body</BuiModalBody>
+		<BuiModalFooter><button id="hide" @onclick="() => modal!.Hide()">Hide</button></BuiModalFooter>
+	</BuiModal>
+</main>

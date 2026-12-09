@@ -1,0 +1,36 @@
+@using System
+@using System.Threading.Tasks
+@using Microsoft.Extensions.DependencyInjection
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiToastContainerTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+		Services.AddSingleton<BuiToastService>();
+	}
+
+	/// <summary>
+	/// A toast from the service shows the title, icon and time it was given. The container passed on only the body,
+	/// so BuiToastService.Success(title, message) never showed a header.
+	/// </summary>
+	[Fact]
+	public async Task AServiceToast_ShowsItsHeader() {
+		var service = Services.GetRequiredService<BuiToastService>();
+		var cut = Render(@<BuiToastContainer AutoClose="null" />);
+
+		await cut.InvokeAsync(() => service.Show(o => {
+			o.Title = "Saved";
+			o.Icon = "/icon.png";
+			o.Time = new DateTime(2026, 12, 7, 9, 30, 0);
+			o.Body = "Your changes are saved.";
+			o.Class = "border-success";
+		}));
+
+		cut.WaitForAssertion(() => Assert.Contains("Saved", cut.Find(".toast-header").TextContent));
+		Assert.Equal("/icon.png", cut.Find(".toast-header img").GetAttribute("src"));
+		Assert.NotNull(cut.Find(".toast-header small"));
+		Assert.Contains("border-success", cut.Find(".toast").ClassList);
+		Assert.Contains("Your changes are saved.", cut.Find(".toast-body").TextContent);
+	}
+}
