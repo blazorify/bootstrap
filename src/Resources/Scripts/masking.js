@@ -551,6 +551,8 @@ export const attach = async (element, options) => {
 	let previous = element.value;
 	let focused = false;
 	let composing = false;
+	let valueAtFocus = element.value;
+	let changeFired = false;
 	const controller = new AbortController();
 	const listen = (name, listener) => element.addEventListener(name, listener, { signal: controller.signal });
 
@@ -596,6 +598,20 @@ export const attach = async (element, options) => {
 
 	listen('focus', () => {
 		focused = true;
+		valueAtFocus = element.value;
+		changeFired = false;
+	});
+
+	listen('change', () => {
+		changeFired = true;
+	});
+
+	// WebKit takes the value a script last wrote as the one the visitor left, so a field whose last key was
+	// rewritten ("5" shown as "$5") never fires change. The server completes the number on change.
+	listen('blur', () => {
+		if (!changeFired && element.value !== valueAtFocus) {
+			element.dispatchEvent(new Event('change', { bubbles: true }));
+		}
 	});
 
 	// A zero has no room left to type into, so the first click offers to replace it.
