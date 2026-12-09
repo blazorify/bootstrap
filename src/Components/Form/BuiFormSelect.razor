@@ -11,7 +11,7 @@
 		else
 		{
 			@foreach (var kvp in itemsMap) {
-				<BuiFormOption Value="@kvp.Key">
+				<BuiFormOption Value="@kvp.Key" Selected="@(Equals(kvp.Value, Value))">
 					@Label.Invoke(kvp.Value)
 				</BuiFormOption>
 			}

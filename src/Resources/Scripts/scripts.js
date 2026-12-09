@@ -18,6 +18,11 @@ window.Blazorify = window.Blazorify ?? (() => {
 			for (let listener of Object.values(this.#clickListeners)) {
 				let element = event.target.closest(`[_bl_${listener.elementID}]`);
 
+				// The toggle opens and closes its own menu; closing it here too would let the toggle reopen it.
+				if (element && event.target.closest('[data-bs-toggle]')) {
+					continue;
+				}
+
 				if (listener.mode === 'inside' || (listener.mode === 'outside' && !element)) {
 					await listener.dotnetReference.invokeMethodAsync(listener.callbackName, event, listener.elementID);
 				}

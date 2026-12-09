@@ -1,0 +1,31 @@
+@using System
+@using System.Linq
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiTabsTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// Choosing a tab leaves only that tab and its pane active. A tab declared <c>Active="true"</c> took the
+	/// value back from its markup on every re-render, so it stayed active beside the one chosen.
+	/// </summary>
+	[Fact]
+	public void Click_ActivatesOnlyTheChosenTab() {
+		var cut = Render(
+			@<BuiTabs>
+				<BuiTab Header="Home" Active="true">Home pane</BuiTab>
+				<BuiTab Header="Profile">Profile pane</BuiTab>
+			</BuiTabs>
+		);
+
+		cut.FindAll(".nav-link")[1].Click();
+
+		cut.WaitForAssertion(() => {
+			Assert.Equal(["Profile"], cut.FindAll(".nav-link.active").Select(e => e.TextContent.Trim()));
+			Assert.Equal(["Profile pane"], cut.FindAll(".tab-pane.active").Select(e => e.TextContent.Trim()));
+		});
+	}
+}

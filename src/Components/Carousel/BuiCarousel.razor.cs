@@ -103,8 +103,6 @@ namespace Blazorify.Bootstrap {
 				return;
 			}
 
-			this.isSliding = true;
-
 			var isForward = this.activeItemIndex < targetItemIndex;
 			var isBackward = this.activeItemIndex > targetItemIndex;
 
@@ -132,6 +130,8 @@ namespace Blazorify.Bootstrap {
 			if (activeItem == null || targetItem == null) {
 				return;
 			}
+
+			this.isSliding = true;
 
 			await targetItem.AddClass(isForward ? "carousel-item-next" : "carousel-item-prev");
 			await this.ReflowSlide(targetItem.elementReference);
