@@ -2,7 +2,7 @@
 @inherits BuiContentComponentBase
 
 <div @attributes="AdditionalAttributes" class="modal-dialog @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
-	<div class="modal-content">
+	<div class="modal-content" @onclick:stopPropagation="true">
 		@ChildContent
 	</div>
 </div>

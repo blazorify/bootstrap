@@ -1,7 +1,7 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<div @attributes="AdditionalAttributes" class="modal @ClassList" data-bs-theme="@ThemeAttribute" style="display: @(Shown ? "block" : "none"); @Style" tabindex="-1">
+<div @attributes="AdditionalAttributes" @ref="element" class="modal @ClassList @(bouncing ? "modal-static" : null)" data-bs-theme="@ThemeAttribute" style="display: @(Shown ? "block" : "none"); @Style" tabindex="-1" @onclick="HandleBackdropClick" @onkeydown="HandleKeyDown">
 	<CascadingValue Value="this">
 		<BuiModalDialog Size="Size" Fullscreen="Fullscreen" Scrollable="Scrollable" Centered="Centered">
 			@ChildContent

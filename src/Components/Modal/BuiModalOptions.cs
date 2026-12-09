@@ -20,6 +20,10 @@ namespace Blazorify.Bootstrap {
 
 		public Size Size { get; set; } = Size.Normal;
 
+		public Boolean StaticBackdrop { get; set; } = false;
+
+		public Boolean Keyboard { get; set; } = true;
+
 		internal readonly Dictionary<String, Object?> ComponentData = [];
 
 		public void Data<TProperty>(Expression<Func<TComponent, TProperty>> propertyExpression, TProperty value) {
