@@ -115,6 +115,37 @@
 		Assert.False(number.IsValid);
 	}
 
+	/// <summary>
+	/// Countries limits a field without the picker too, as Roman ruled when the reviewer found +1 accepted.
+	/// </summary>
+	[Fact]
+	public void Countries_WithoutThePicker_RefuseAForeignCallingCode() {
+		String? value = "+37369123456";
+		String? country = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" @bind-Country="country" Countries='["MD", "RO", "UA"]' />);
+
+		cut.Find("input").Input("+14165550123");
+
+		Assert.Null(country);
+		Assert.Null(value);
+	}
+
+	/// <summary>
+	/// A refused calling code shows the field invalid, and a number of a listed country clears it.
+	/// </summary>
+	[Fact]
+	public void Countries_ShowARefusedCallingCodeInvalid() {
+		var cut = Render(@<BuiFormPhone CountryPicker="true" Countries='["MD", "RO", "UA"]' />);
+
+		cut.Find("input").Input("+14165550123");
+
+		Assert.Contains("is-invalid", cut.Find("input").ClassList);
+
+		cut.Find("input").Input("+40712345678");
+
+		Assert.DoesNotContain("is-invalid", cut.Find("input").ClassList);
+	}
+
 	[Fact]
 	public void Countries_TakeTheirOwnCallingCode() {
 		String? value = null;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Blazorify.Bootstrap.Tests.Masking;
 using Microsoft.Playwright;
@@ -163,6 +164,7 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 		await Assertions.Expect(this.page.Locator("#limited-value")).ToHaveTextAsync("null");
 		await Assertions.Expect(this.page.Locator("#limited-country")).ToHaveTextAsync("null");
 		await Assertions.Expect(this.page.Locator(".input-group:has(#limited) .dropdown-toggle")).Not.ToContainTextAsync("+1");
+		await Assertions.Expect(this.page.Locator("#limited")).ToHaveClassAsync(new Regex(@"(^|\s)is-invalid(\s|$)"));
 	}
 
 	/// <summary>

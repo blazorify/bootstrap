@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Blazorify.Bootstrap.Attributes;
 using Blazorify.Bootstrap.Masking;
 using Microsoft.AspNetCore.Components;
 
@@ -50,6 +51,12 @@ namespace Blazorify.Bootstrap {
 
 		private IReadOnlyList<Choice> Choices { get; set; } = [];
 
+		/// <summary>
+		/// Whether the number typed has the calling code of a country outside <see cref="Countries"/>.
+		/// </summary>
+		[BindClass("is-invalid", true)]
+		private Boolean Refused { get; set; } = false;
+
 		private Choice? Selected {
 			get {
 				return Phones.Find(this.Country) is { } territory ? Choice.Of(territory) : null;
@@ -74,7 +81,15 @@ namespace Blazorify.Bootstrap {
 		protected override async Task HandleInput(ChangeEventArgs args) {
 			await base.HandleInput(args);
 
-			var number = ((PhoneMask)this.CurrentMask()).Describe(this.Text);
+			var mask = (PhoneMask)this.CurrentMask();
+			var number = mask.Describe(this.Text);
+			var refused = mask.IsForeign(mask.Read(this.Text));
+
+			if (refused != this.Refused) {
+				this.Refused = refused;
+
+				await this.ApplyBindClassAttributes();
+			}
 
 			// A number typed with its calling code names its country.
 			if (this.Text.TrimStart().StartsWith('+') && number.Country is not null && number.Country != this.Country) {

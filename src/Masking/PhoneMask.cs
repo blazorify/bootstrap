@@ -195,7 +195,7 @@ internal sealed class PhoneMask : IMask {
 	/// <summary>
 	/// Whether an entry typed with <c>+</c> has the calling code of a country the field does not take.
 	/// </summary>
-	private Boolean IsForeign(String entry) {
+	public Boolean IsForeign(String entry) {
 		return this.countries is not null
 			&& entry.StartsWith('+')
 			&& Phones.FindByCode(entry[1..]) is { } found
