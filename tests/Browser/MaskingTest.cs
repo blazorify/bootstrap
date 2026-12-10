@@ -149,7 +149,20 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 		Assert.Equal("+373 691 23 456|", await this.Shown("anywhere"));
 		await Assertions.Expect(this.page.Locator("#anywhere-value")).ToHaveTextAsync("+37369123456");
 		await Assertions.Expect(this.page.Locator("#anywhere-country")).ToHaveTextAsync("MD");
-		await Assertions.Expect(this.page.Locator(".input-group .dropdown-toggle")).ToContainTextAsync("+373");
+		await Assertions.Expect(this.page.Locator(".input-group:has(#anywhere) .dropdown-toggle")).ToContainTextAsync("+373");
+	}
+
+	/// <summary>
+	/// A field that serves Moldova, Romania and Ukraine does not turn Canadian when a +1 number is typed, as the
+	/// reviewer saw on the phone page's "Some countries" example.
+	/// </summary>
+	[Fact]
+	public async Task Typing_AForeignCallingCode_IsRefused() {
+		await this.Press("limited", "+14165550123");
+
+		await Assertions.Expect(this.page.Locator("#limited-value")).ToHaveTextAsync("null");
+		await Assertions.Expect(this.page.Locator("#limited-country")).ToHaveTextAsync("null");
+		await Assertions.Expect(this.page.Locator(".input-group:has(#limited) .dropdown-toggle")).Not.ToContainTextAsync("+1");
 	}
 
 	/// <summary>
@@ -157,8 +170,8 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	/// </summary>
 	[Fact]
 	public async Task PickingACountry_FormatsTheNumberThatWay() {
-		await this.page.Locator(".input-group .dropdown-toggle").ClickAsync();
-		await this.page.Locator(".dropdown-item", new PageLocatorOptions { HasText = "+40" }).First.ClickAsync();
+		await this.page.Locator(".input-group:has(#anywhere) .dropdown-toggle").ClickAsync();
+		await this.page.Locator(".input-group:has(#anywhere) .dropdown-item", new PageLocatorOptions { HasText = "+40" }).First.ClickAsync();
 		await Assertions.Expect(this.page.Locator("#anywhere-country")).ToHaveTextAsync("RO");
 
 		await this.Press("anywhere", "0712345678");
