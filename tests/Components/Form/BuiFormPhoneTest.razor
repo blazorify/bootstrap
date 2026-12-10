@@ -95,6 +95,70 @@
 	}
 
 	/// <summary>
+	/// A field limited to some countries does not take a number typed with another country's calling code.
+	/// </summary>
+	[Fact]
+	public void Countries_RefuseAForeignCallingCode() {
+		String? value = "+37369123456";
+		String? country = null;
+		PhoneNumber? number = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" @bind-Country="country" CountryPicker="true" Countries='["MD", "RO", "UA"]' OnPhoneChange="n => number = n" />);
+
+		cut.Find("input").Input("+14165550123");
+
+		Assert.Null(country);
+		Assert.Null(value);
+		Assert.DoesNotContain("+1", cut.Find(".dropdown-toggle").TextContent);
+		Assert.NotNull(number);
+		Assert.Null(number.E164);
+		Assert.Null(number.Country);
+		Assert.False(number.IsValid);
+	}
+
+	/// <summary>
+	/// Countries limits what a field without the picker takes, as it does with one: a +1 number on a field for Moldova, Romania and Ukraine has no value.
+	/// </summary>
+	[Fact]
+	public void Countries_WithoutThePicker_RefuseAForeignCallingCode() {
+		String? value = "+37369123456";
+		String? country = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" @bind-Country="country" Countries='["MD", "RO", "UA"]' />);
+
+		cut.Find("input").Input("+14165550123");
+
+		Assert.Null(country);
+		Assert.Null(value);
+	}
+
+	/// <summary>
+	/// A refused calling code shows the field invalid, and a number of a listed country clears it.
+	/// </summary>
+	[Fact]
+	public void Countries_ShowARefusedCallingCodeInvalid() {
+		var cut = Render(@<BuiFormPhone CountryPicker="true" Countries='["MD", "RO", "UA"]' />);
+
+		cut.Find("input").Input("+14165550123");
+
+		Assert.Contains("is-invalid", cut.Find("input").ClassList);
+
+		cut.Find("input").Input("+40712345678");
+
+		Assert.DoesNotContain("is-invalid", cut.Find("input").ClassList);
+	}
+
+	[Fact]
+	public void Countries_TakeTheirOwnCallingCode() {
+		String? value = null;
+		String? country = null;
+		var cut = Render(@<BuiFormPhone @bind-Value="value" @bind-Country="country" CountryPicker="true" Countries='["MD", "RO", "UA"]' />);
+
+		cut.Find("input").Input("+40712345678");
+
+		Assert.Equal("RO", country);
+		Assert.Equal("+40712345678", value);
+	}
+
+	/// <summary>
 	/// Picking a country reads the national number already typed as that country's.
 	/// </summary>
 	[Fact]

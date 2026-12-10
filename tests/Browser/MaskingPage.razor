@@ -20,6 +20,9 @@
 	<BuiFormPhone ID="anywhere" CountryPicker="true" @bind-Value="anywhere" @bind-Country="anywhereCountry" />
 	<output id="anywhere-value">@anywhere</output>
 	<output id="anywhere-country">@anywhereCountry</output>
+	<BuiFormPhone ID="limited" CountryPicker="true" Countries='["MD", "RO", "UA"]' @bind-Value="limited" @bind-Country="limitedCountry" />
+	<output id="limited-value">@(limited ?? "null")</output>
+	<output id="limited-country">@(limitedCountry ?? "null")</output>
 	<BuiFormMask ID="code" Mask="LLL-000" @bind-Value="plate" />
 	<output id="code-value">@plate</output>
 	<BuiFormMask ID="intl" Mask="+1 (000) 000-0000" @bind-Value="intl" />

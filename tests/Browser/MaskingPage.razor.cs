@@ -14,6 +14,8 @@ public partial class MaskingPage {
 	private String? md = null;
 	private String? anywhere = null;
 	private String? anywhereCountry = null;
+	private String? limited = null;
+	private String? limitedCountry = null;
 	private String? plate = null;
 	private String? intl = null;
 	private Decimal? swap = 1234.5m;

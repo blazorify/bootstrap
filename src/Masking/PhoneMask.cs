@@ -17,14 +17,17 @@ internal sealed class PhoneMask : IMask {
 	private readonly Phones.Territory? territory;
 	private readonly Boolean international;
 	private readonly PatternMask? pattern;
+	private readonly String[]? countries;
 
 	/// <param name="country">The ISO 3166 code of the country, or <c>null</c> while it is unknown.</param>
 	/// <param name="format">Whether a number of that country is written the national way or with its calling code.</param>
 	/// <param name="pattern">A developer's own pattern to show instead of the country's format.</param>
-	public PhoneMask(String? country, PhoneFormat format, String? pattern = null) {
+	/// <param name="countries">The only countries a number typed with <c>+</c> may belong to, or <c>null</c> for any.</param>
+	public PhoneMask(String? country, PhoneFormat format, String? pattern = null, String[]? countries = null) {
 		this.territory = Phones.Find(country);
 		this.international = format == PhoneFormat.International;
 		this.pattern = String.IsNullOrEmpty(pattern) ? null : new PatternMask(pattern);
+		this.countries = countries;
 	}
 
 	/// <inheritdoc />
@@ -38,6 +41,7 @@ internal sealed class PhoneMask : IMask {
 				kind = "phone",
 				country = this.territory?.ID,
 				this.international,
+				this.countries,
 			};
 		}
 	}
@@ -137,7 +141,8 @@ internal sealed class PhoneMask : IMask {
 			return this.Plain().TryGetValue(this.Plain().Read(entry), out value);
 		}
 
-		var number = entry.Length == 0 ? null
+		// A number of a country the field does not take has no value.
+		var number = entry.Length == 0 || this.IsForeign(entry) ? null
 			: entry[0] == '+' || this.territory is null ? entry
 			: $"+{this.territory.Code}{entry}";
 
@@ -167,7 +172,7 @@ internal sealed class PhoneMask : IMask {
 			: this.territory is not null ? (this.territory, entry)
 			: null;
 
-		if (found is not { } number || number.Number.Length == 0) {
+		if (found is not { } number || number.Number.Length == 0 || this.IsForeign(entry)) {
 			return new PhoneNumber {
 				Typed = entry,
 				Formatted = text,
@@ -188,9 +193,19 @@ internal sealed class PhoneMask : IMask {
 	}
 
 	/// <summary>
+	/// Whether an entry typed with <c>+</c> has the calling code of a country the field does not take.
+	/// </summary>
+	public Boolean IsForeign(String entry) {
+		return this.countries is not null
+			&& entry.StartsWith('+')
+			&& Phones.FindByCode(entry[1..]) is { } found
+			&& this.countries.Contains(found.Territory.ID) == false;
+	}
+
+	/// <summary>
 	/// This mask without the developer's pattern, which still reads and describes the number.
 	/// </summary>
 	private PhoneMask Plain() {
-		return new PhoneMask(this.territory?.ID, this.international ? PhoneFormat.International : PhoneFormat.National);
+		return new PhoneMask(this.territory?.ID, this.international ? PhoneFormat.International : PhoneFormat.National, null, this.countries);
 	}
 }
