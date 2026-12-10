@@ -17,6 +17,8 @@
 	<output id="phone-value">@phone</output>
 	<BuiFormPhone ID="md" Country="MD" @bind-Value="md" />
 	<output id="md-value">@md</output>
+	<BuiFormPhone ID="md-international" Country="MD" Format="PhoneFormat.International" @bind-Value="mdInternational" />
+	<output id="md-international-value">@mdInternational</output>
 	<BuiFormPhone ID="anywhere" CountryPicker="true" @bind-Value="anywhere" @bind-Country="anywhereCountry" />
 	<output id="anywhere-value">@anywhere</output>
 	<output id="anywhere-country">@anywhereCountry</output>
