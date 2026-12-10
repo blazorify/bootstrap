@@ -12,6 +12,7 @@ public partial class MaskingPage {
 	private Decimal zero = 0m;
 	private String? phone = null;
 	private String? md = null;
+	private String? mdInternational = null;
 	private String? anywhere = null;
 	private String? anywhereCountry = null;
 	private String? limited = null;

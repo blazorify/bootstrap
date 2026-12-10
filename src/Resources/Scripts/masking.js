@@ -517,7 +517,11 @@ export const edit = (mask, previous, current, caret, inputType) => {
 	const entry = mask.read(known, known);
 	const entered = mask.entered(known);
 	const countTo = (index) => entered.slice(0, index).filter(Boolean).length;
-	const inserted = known === '' ? current : current.slice(start, caret);
+	// Typed in front of every entered character, what was typed is read from the start: a "+" typed over the
+	// field's own "+373 " would otherwise match the mask's "+" and be lost.
+	const inserted = known === '' ? current
+		: countTo(start) === 0 ? current.slice(0, caret)
+		: current.slice(start, caret);
 	let left = entry.slice(0, countTo(start));
 	let right = known === '' ? '' : entry.slice(countTo(end));
 	let result = null;

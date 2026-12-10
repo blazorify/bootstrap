@@ -125,6 +125,21 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// Another country's number written over a whole Moldovan one in a field showing "+373 " is that country's.
+	/// Its "+" matched the field's own and was dropped, so +1 416 555 0123 became "+373 14165550123".
+	/// </summary>
+	[Fact]
+	public async Task Replacing_ANumberWithAnotherCountrys_TakesItsCode() {
+		await this.Press("md-international", "69123456");
+		await Assertions.Expect(this.page.Locator("#md-international-value")).ToHaveTextAsync("+37369123456");
+
+		await this.page.Locator("#md-international").FillAsync("+14165550123");
+
+		Assert.Equal("+1 416-555-0123|", await this.Shown("md-international"));
+		await Assertions.Expect(this.page.Locator("#md-international-value")).ToHaveTextAsync("+14165550123");
+	}
+
+	/// <summary>
 	/// A number typed as fast as a paste-like keyboard sends it comes out whole. Typed without a pause between
 	/// keys, the field went empty and bound +373609123456.
 	/// </summary>
