@@ -30,7 +30,8 @@ namespace Blazorify.Bootstrap {
 		public Boolean CountryPicker { get; set; } = false;
 
 		/// <summary>
-		/// The countries the picker lists, in this order, such as <c>["MD", "RO", "UA"]</c>. Defaults to every country.
+		/// The countries the picker lists, in this order, such as <c>["MD", "RO", "UA"]</c>, and the only ones a number
+		/// typed with its calling code may belong to: another country's number has no value. Defaults to every country.
 		/// </summary>
 		[Parameter]
 		public String[]? Countries { get; set; }
@@ -56,7 +57,7 @@ namespace Blazorify.Bootstrap {
 		}
 
 		internal override IMask CreateMask() {
-			return new PhoneMask(this.Country, this.Format, this.Mask);
+			return new PhoneMask(this.Country, this.Format, this.Mask, this.Countries);
 		}
 
 		protected override async Task OnParametersSetAsync() {
