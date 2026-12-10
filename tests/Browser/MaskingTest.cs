@@ -154,8 +154,8 @@ public sealed class MaskingTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
-	/// A field that serves Moldova, Romania and Ukraine does not turn Canadian when a +1 number is typed, as the
-	/// reviewer saw on the phone page's "Some countries" example.
+	/// A field that serves Moldova, Romania and Ukraine does not turn Canadian when a +1 number is typed, and shows
+	/// the number invalid.
 	/// </summary>
 	[Fact]
 	public async Task Typing_AForeignCallingCode_IsRefused() {
