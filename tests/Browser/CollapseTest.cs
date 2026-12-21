@@ -93,6 +93,7 @@ public sealed class CollapseTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 
 		Assert.Equal(0, sizes.Last());
 		Assert.DoesNotContain(200, sizes);
+		Assert.True(sizes.Where(size => size > 0).Distinct().Count() > 3, "The panel snapped shut instead of sliding back.");
 		await Assertions.Expect(this.page.Locator("#panel")).ToHaveClassAsync(new Regex(@"^collapse\s*$"));
 
 		// The state behind the panel is closed too, so the next click opens it.

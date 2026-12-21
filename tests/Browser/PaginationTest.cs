@@ -58,6 +58,9 @@ public sealed class PaginationTest : IClassFixture<BrowserHost>, IAsyncLifetime 
 	[Fact]
 	public async Task AWrittenItem_LeadsToItsAddress() {
 		await this.page.Locator("#written .page-link").Nth(2).DispatchEventAsync("click");
+		await this.page.WaitForTimeoutAsync(300);
+		await Assertions.Expect(this.page).ToHaveURLAsync($"{this.host.Address}/pagination");
+
 		await this.page.Locator("#written .page-link").Nth(1).ClickAsync();
 
 		await Assertions.Expect(this.page).ToHaveURLAsync($"{this.host.Address}/pagination?page=2");
