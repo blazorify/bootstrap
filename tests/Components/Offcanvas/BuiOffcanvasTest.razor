@@ -1,3 +1,4 @@
+@using System.Threading.Tasks
 @namespace Blazorify.Bootstrap
 @inherits BunitContext
 
@@ -25,5 +26,32 @@
 		cut.Find(".offcanvas-header button").Click();
 
 		Assert.Equal(1, hidden);
+	}
+
+	/// <summary>
+	/// The panel opens from code and closes from its own button with nothing around it rendering again. Its classes
+	/// were rebuilt only when its parent rendered, so it stayed shut, or stayed open after its button was clicked.
+	/// </summary>
+	[Fact]
+	public async Task ShowAndClose_DoNotNeedTheParentToRender() {
+		var cut = Render<BuiOffcanvas>();
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+		Assert.Contains("show", cut.Find(".offcanvas").ClassList);
+
+		cut.Find(".offcanvas-header button").Click();
+		Assert.DoesNotContain("show", cut.Find(".offcanvas").ClassList);
+	}
+
+	/// <summary>
+	/// A panel open from its markup closes from its own button too.
+	/// </summary>
+	[Fact]
+	public void Close_HidesAPanelOpenFromTheStart() {
+		var cut = Render<BuiOffcanvas>(parameters => parameters.Add(p => p.Open, true));
+
+		cut.Find(".offcanvas-header button").Click();
+
+		Assert.DoesNotContain("show", cut.Find(".offcanvas").ClassList);
 	}
 }

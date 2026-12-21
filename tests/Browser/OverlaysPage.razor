@@ -55,4 +55,6 @@
 		<BuiModalBody>Modal body</BuiModalBody>
 		<BuiModalFooter><button id="hide" @onclick="() => modal!.Hide()">Hide</button></BuiModalFooter>
 	</BuiModal>
+	<button id="show-panel" @onclick="() => panel!.Show()">Show panel</button>
+	<BuiOffcanvas @ref="panel">Panel body</BuiOffcanvas>
 </main>
