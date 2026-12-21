@@ -1,0 +1,23 @@
+@page "/collapse"
+@namespace Blazorify.Bootstrap.Tests.Browser
+
+<main class="container py-3">
+	@if (ready)
+	{
+		<span id="ready"></span>
+	}
+	<button id="toggle" @onclick="() => open = !open">Toggle</button>
+	<BuiCollapse ID="panel" Open="open">
+		<div style="height: 200px">Content</div>
+	</BuiCollapse>
+	<button id="toggle-sideways" @onclick="() => sideways = !sideways">Toggle sideways</button>
+	<div style="min-height: 60px">
+		<BuiCollapse ID="sideways" Class="collapse-horizontal" Open="sideways">
+			<div style="width: 300px">Content</div>
+		</BuiCollapse>
+	</div>
+	<BuiAccordion ID="accordion">
+		<BuiAccordionItem Header="Shipping" Open="true"><div style="height: 100px">Sent within two days.</div></BuiAccordionItem>
+		<BuiAccordionItem Header="Returns">Free for 30 days.</BuiAccordionItem>
+	</BuiAccordion>
+</main>

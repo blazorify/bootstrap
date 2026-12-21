@@ -1,0 +1,8 @@
+@namespace Blazorify.Bootstrap
+@inherits BuiContentComponentBase
+
+<div @attributes="AdditionalAttributes" id="@ID" class="accordion @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+	<CascadingValue Value="this">
+		@ChildContent
+	</CascadingValue>
+</div>

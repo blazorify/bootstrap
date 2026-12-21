@@ -19,7 +19,7 @@
 			}
 
 			@if (Dismissible == true) {
-				<button type="button" class="btn-close" @onclick="HandleDismiss" aria-label="Close"></button>
+				<BuiCloseButton OnClick="HandleDismiss" />
 			}
 		</div>
 	}
@@ -30,7 +30,7 @@
 		</div>
 
 		@if (showHeader == false && Dismissible == true) {
-			<button type="button" class="btn-close me-2 m-auto" @onclick="HandleDismiss" aria-label="Close"></button>
+			<BuiCloseButton Class="me-2 m-auto" OnClick="HandleDismiss" />
 		}
 	</div>
 </div>

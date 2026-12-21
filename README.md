@@ -164,7 +164,7 @@ Request it at:
 > Each theme needs an `index.scss` entry under the provided namespace. All `.scss` resources are extracted to a temp folder and compiled with Dart Sass (powered by the `Blazorify.Sass` package).
 
 ## Scripts endpoint
-`/_blazorify/bootstrap/scripts.js` delivers helper JS for dropdowns and modals. The components load it themselves; a page needs no script tag for it.
+`/_blazorify/bootstrap/scripts.js` delivers helper JS for dropdowns, modals and collapses. The components load it themselves; a page needs no script tag for it.
 
 ## Contributing
 Issues and PRs are welcome. Please keep changes focused and describe the scenario your contribution improves.

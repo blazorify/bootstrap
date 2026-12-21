@@ -35,6 +35,11 @@
 	[InlineData("checkbox", "input")]
 	[InlineData("switch", "input")]
 	[InlineData("autocomplete", "input")]
+	[InlineData("collapse", "div")]
+	[InlineData("close-button", "button")]
+	[InlineData("accordion", "div")]
+	[InlineData("pagination", "nav")]
+	[InlineData("pagination-item", "button")]
 	public void AnAttribute_ReachesTheMainElement(String component, String element) {
 		var cut = Render(
 			@<div>
@@ -60,6 +65,11 @@
 					case "checkbox": <BuiFormCheckBox data-probe="x" aria-describedby="terms" /> break;
 					case "switch": <BuiFormSwitch data-probe="x" /> break;
 					case "autocomplete": <BuiFormAutoComplete T="String" Items="@(new[] { "a" })" OptionValue="s => s" OptionLabel="s => s" data-probe="x" /> break;
+					case "collapse": <BuiCollapse data-probe="x">Text</BuiCollapse> break;
+					case "close-button": <BuiCloseButton data-probe="x" /> break;
+					case "accordion": <BuiAccordion data-probe="x" /> break;
+					case "pagination": <BuiPagination data-probe="x" /> break;
+					case "pagination-item": <BuiPaginationItem data-probe="x">1</BuiPaginationItem> break;
 				}
 			</div>
 		);

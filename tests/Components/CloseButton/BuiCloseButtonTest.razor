@@ -1,0 +1,75 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiCloseButtonTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+		Services.AddSingleton<BuiModalService>();
+		Services.AddSingleton<BuiToastService>();
+	}
+
+	/// <summary>
+	/// The button is Bootstrap's <c>.btn-close</c>, never a form's submit button, and named "Close".
+	/// </summary>
+	[Fact]
+	public void Default_IsANamedCloseButton() {
+		var button = Render(@<BuiCloseButton />).Find("button");
+
+		Assert.Equal("btn-close", button.ClassName?.Trim());
+		Assert.Equal("button", button.GetAttribute("type"));
+		Assert.Equal("Close", button.GetAttribute("aria-label"));
+	}
+
+	[Fact]
+	public void AriaLabel_ReplacesTheName() {
+		var button = Render(@<BuiCloseButton aria-label="Dismiss notice" />).Find("button");
+
+		Assert.Equal("Dismiss notice", button.GetAttribute("aria-label"));
+	}
+
+	[Fact]
+	public void Theme_Dark_IsRendered() {
+		var button = Render(@<BuiCloseButton Theme="ColorMode.Dark" />).Find("button");
+
+		Assert.Equal("dark", button.GetAttribute("data-bs-theme"));
+	}
+
+	[Theory]
+	[InlineData(false, 1)]
+	[InlineData(true, 0)]
+	public void Click_FiresUnlessDisabled(Boolean disabled, Int32 expected) {
+		var clicks = 0;
+		var button = Render(@<BuiCloseButton Disabled="disabled" OnClick="() => clicks++" />).Find("button");
+
+		button.Click();
+
+		Assert.Equal(disabled, button.HasAttribute("disabled"));
+		Assert.Equal(expected, clicks);
+	}
+
+	/// <summary>
+	/// Every component that can be dismissed closes with the same button.
+	/// </summary>
+	[Theory]
+	[InlineData("alert")]
+	[InlineData("toast")]
+	[InlineData("toast-header")]
+	[InlineData("modal")]
+	[InlineData("offcanvas")]
+	public void ADismissibleComponent_UsesIt(String component) {
+		var cut = Render(
+			@<div>
+				@switch (component) {
+					case "alert": <BuiAlert Dismissible="true">Saved</BuiAlert> break;
+					case "toast": <BuiToast Dismissible="true">Saved</BuiToast> break;
+					case "toast-header": <BuiToast Dismissible="true" Title="Orders">Saved</BuiToast> break;
+					case "modal": <BuiModal><BuiModalHeader>Title</BuiModalHeader></BuiModal> break;
+					case "offcanvas": <BuiOffcanvas Open="true">Menu</BuiOffcanvas> break;
+				}
+			</div>
+		);
+
+		Assert.Equal("Close", cut.FindComponent<BuiCloseButton>().Find("button.btn-close").GetAttribute("aria-label"));
+	}
+}
