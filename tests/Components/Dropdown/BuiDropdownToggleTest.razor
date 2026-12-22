@@ -1,0 +1,49 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiDropdownToggleTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// One click raises OnClick once and opens the menu. It was raised twice, so a page that counted clicks, or
+	/// loaded the menu's items on a click, did it twice.
+	/// </summary>
+	[Fact]
+	public void Click_RaisesOnClickOnceAndOpensTheMenu() {
+		var clicks = 0;
+		var cut = Render(
+			@<BuiDropdown>
+				<BuiDropdownToggle OnClick="() => clicks++">Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		cut.Find("button").Click();
+
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".dropdown-menu").ClassList));
+		Assert.Equal(1, clicks);
+	}
+
+	/// <summary>
+	/// A disabled toggle neither fires nor opens its menu. Its style stops the mouse, but Enter on it still opened
+	/// the menu.
+	/// </summary>
+	[Fact]
+	public void Click_WhenDisabled_DoesNothing() {
+		var clicks = 0;
+		var cut = Render(
+			@<BuiDropdown>
+				<BuiDropdownToggle Disabled="true" OnClick="() => clicks++">Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		cut.Find("button").Click();
+
+		Assert.Equal(0, clicks);
+		Assert.DoesNotContain("show", cut.Find(".dropdown-menu").ClassList);
+	}
+}

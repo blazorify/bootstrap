@@ -37,11 +37,11 @@ namespace Blazorify.Bootstrap {
 		protected override async Task HandleClick(MouseEventArgs args) {
 			ArgumentNullException.ThrowIfNull(this.State);
 
-			await base.HandleClick(args);
-
-			if (!this.Disabled) {
-				await this.OnClick.InvokeAsync(args);
+			if (this.Disabled) {
+				return;
 			}
+
+			await base.HandleClick(args);
 
 			this.State.Open = !this.State.Open;
 		}

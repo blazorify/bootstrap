@@ -85,6 +85,19 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// Enter on a disabled toggle leaves its menu closed. Its style stops the mouse only, so the keyboard opened it.
+	/// </summary>
+	[Fact]
+	public async Task ADisabledDropdown_StaysClosedFromTheKeyboard() {
+		await this.page.Locator("#disabled .dropdown-toggle").FocusAsync();
+		await this.page.Keyboard.PressAsync("Enter");
+
+		// Nothing is expected to change, so the menu is read once an open one would have shown.
+		await this.page.WaitForTimeoutAsync(500);
+		await Assertions.Expect(this.page.Locator("#disabled .dropdown-menu")).ToBeHiddenAsync();
+	}
+
+	/// <summary>
 	/// A modal shown from code covers the page with a backdrop and stops it scrolling until it is hidden.
 	/// </summary>
 	[Fact]
