@@ -11,7 +11,7 @@
 				if (number > 0) {
 					<BuiPaginationItem @key="number" Class="@display" Active="number == current" OnClick="() => GoTo(number)">@number</BuiPaginationItem>
 				} else {
-					<li @key="number" class="page-item disabled @display"><span class="page-link">&hellip;</span></li>
+					<li @key="number" class="page-item disabled @display"><span class="page-link @(display == PhoneOnly ? "px-1" : null)">&hellip;</span></li>
 				}
 			}
 

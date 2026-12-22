@@ -10,6 +10,9 @@ namespace Blazorify.Bootstrap {
 	/// <see cref="BuiPaginationItem"/> entries written inside it.
 	/// </summary>
 	public partial class BuiPagination : BuiContentComponentBase {
+		private const String WideOnly = "d-none d-sm-block";
+		private const String PhoneOnly = "d-sm-none";
+
 		// Page as given may lie past the end, when a filter has just shortened the list.
 		private Int32 current {
 			get {
@@ -78,19 +81,27 @@ namespace Blazorify.Bootstrap {
 			var skipsBefore = shortened && this.current > 4;
 			var skipsAfter = shortened && this.current < this.PageCount - 3;
 
-			if (skipsBefore || (shortenedOnPhone && this.current > 2)) {
-				items.Add((-1, skipsBefore ? null : "d-sm-none"));
+			if (skipsBefore) {
+				items.Add((-1, WideOnly));
+			}
+
+			if (shortenedOnPhone && this.current > 2) {
+				items.Add((-2, PhoneOnly));
 			}
 
 			var from = skipsBefore ? this.current - 1 : 2;
 			var to = skipsAfter ? this.current + 1 : this.PageCount - 1;
 
 			for (var number = from; number <= to; number++) {
-				items.Add((number, shortenedOnPhone && number != this.current ? "d-none d-sm-block" : null));
+				items.Add((number, shortenedOnPhone && number != this.current ? WideOnly : null));
 			}
 
-			if (skipsAfter || (shortenedOnPhone && this.current < this.PageCount - 1)) {
-				items.Add((-this.PageCount, skipsAfter ? null : "d-sm-none"));
+			if (skipsAfter) {
+				items.Add((-3, WideOnly));
+			}
+
+			if (shortenedOnPhone && this.current < this.PageCount - 1) {
+				items.Add((-4, PhoneOnly));
 			}
 
 			if (this.PageCount > 1) {
