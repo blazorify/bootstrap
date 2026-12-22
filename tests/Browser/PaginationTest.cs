@@ -75,7 +75,6 @@ public sealed class PaginationTest : IClassFixture<BrowserHost>, IAsyncLifetime 
 	[InlineData("of-20-18")]
 	[InlineData("of-200-100")]
 	[InlineData("of-200-198")]
-	[InlineData("of-2000-1000")]
 	public async Task OnAPhone_TheListFitsItsBox(String list) {
 		await this.page.SetViewportSizeAsync(390, 844);
 

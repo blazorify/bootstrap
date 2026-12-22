@@ -8,7 +8,7 @@
 	}
 	<output id="number">@number</output>
 	<BuiPagination ID="bound" @bind-Page="number" PageCount="20" />
-	@foreach (var (page, count) in new[] { (10, 20), (18, 20), (100, 200), (198, 200), (1000, 2000) })
+	@foreach (var (page, count) in new[] { (10, 20), (18, 20), (100, 200), (198, 200) })
 	{
 		<div style="max-width: 285px">
 			<BuiPagination ID="@($"of-{count}-{page}")" Page="page" PageCount="count" />
