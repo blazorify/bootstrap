@@ -1,0 +1,18 @@
+@namespace Blazorify.Bootstrap
+@inherits BuiContentComponentBase
+
+<li id="@ID" class="page-item @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+	@if (String.IsNullOrWhiteSpace(Href)) {
+		<button @attributes="AdditionalAttributes" type="button" class="page-link" aria-current="@(Active ? "page" : null)" disabled="@Disabled" @onclick="HandleClick">
+			@ChildContent
+		</button>
+	} else if (Disabled) {
+		<a @attributes="AdditionalAttributes" class="page-link" role="link" aria-disabled="true" aria-current="@(Active ? "page" : null)">
+			@ChildContent
+		</a>
+	} else {
+		<a @attributes="AdditionalAttributes" class="page-link" href="@Href" aria-current="@(Active ? "page" : null)" @onclick="HandleClick">
+			@ChildContent
+		</a>
+	}
+</li>

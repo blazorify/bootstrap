@@ -33,14 +33,14 @@ namespace Blazorify.Bootstrap {
 			this.Open = true;
 
 			await this.OnShow.InvokeAsync();
-			await this.InvokeAsync(this.StateHasChanged);
+			await this.ApplyBindClassAttributes();
 		}
 
 		public async Task Hide() {
 			this.Open = false;
 
 			await this.OnHide.InvokeAsync();
-			await this.InvokeAsync(this.StateHasChanged);
+			await this.ApplyBindClassAttributes();
 		}
 	}
 }

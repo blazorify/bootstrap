@@ -1,0 +1,16 @@
+@namespace Blazorify.Bootstrap
+@inherits BuiContentComponentBase
+
+<div @attributes="AdditionalAttributes" id="@ID" class="accordion-item @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+	<BuiText Tag="@Accordion?.HeaderTag" Class="accordion-header">
+		<button type="button" class="accordion-button @(open ? null : "collapsed")" aria-expanded="@(open ? "true" : "false")" aria-controls="@panelID" @onclick="() => SetOpen(!open)">
+			@Header
+		</button>
+	</BuiText>
+
+	<BuiCollapse ID="@panelID" Class="accordion-collapse" Open="open">
+		<div class="accordion-body">
+			@ChildContent
+		</div>
+	</BuiCollapse>
+</div>

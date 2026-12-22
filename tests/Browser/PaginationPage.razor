@@ -1,0 +1,22 @@
+@page "/pagination"
+@namespace Blazorify.Bootstrap.Tests.Browser
+
+<main class="container py-3">
+	@if (ready)
+	{
+		<span id="ready"></span>
+	}
+	<output id="number">@number</output>
+	<BuiPagination ID="bound" @bind-Page="number" PageCount="20" />
+	@foreach (var (page, count) in new[] { (10, 20), (18, 20), (100, 200), (198, 200) })
+	{
+		<div style="max-width: 285px">
+			<BuiPagination ID="@($"of-{count}-{page}")" Page="page" PageCount="count" />
+		</div>
+	}
+	<BuiPagination ID="written" Justify="Justify.Center">
+		<BuiPaginationItem Href="/pagination?page=1" Active="true">1</BuiPaginationItem>
+		<BuiPaginationItem Href="/pagination?page=2">2</BuiPaginationItem>
+		<BuiPaginationItem Href="/pagination?page=3" Disabled="true">3</BuiPaginationItem>
+	</BuiPagination>
+</main>

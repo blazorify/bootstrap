@@ -30,6 +30,52 @@
 	}
 
 	/// <summary>
+	/// Classes a developer passes stay, whatever the variant: Website styled its outline buttons with
+	/// <c>Class="btn-outline-primary"</c>, which was taken away and left bare text.
+	/// </summary>
+	[Theory]
+	[InlineData("button", Variant.None, false, "btn-outline-primary")]
+	[InlineData("button", Variant.Secondary, false, "btn-outline-primary")]
+	[InlineData("button", Variant.Secondary, true, "btn-outline-primary")]
+	[InlineData("button", Variant.Primary, true, "btn-primary")]
+	[InlineData("link", Variant.None, false, "btn-outline-primary")]
+	[InlineData("link", Variant.Primary, true, "btn-primary")]
+	[InlineData("toggle", Variant.None, false, "btn-outline-primary")]
+	[InlineData("toggle", Variant.Primary, true, "btn-primary")]
+	public void Class_KeepsTheCallersButtonClass(String component, Variant variant, Boolean outline, String passed) {
+		var cut = Render(
+			@<div>
+				@switch (component) {
+					case "button": <BuiButton Class="@passed" Variant="variant" Outline="outline">Save</BuiButton> break;
+					case "link": <BuiLink Href="/a" Class="@passed" Variant="variant" Outline="outline">Save</BuiLink> break;
+					case "toggle": <BuiDropdown><BuiDropdownToggle Class="@passed" Variant="variant" Outline="outline">Save</BuiDropdownToggle></BuiDropdown> break;
+				}
+			</div>
+		);
+
+		Assert.Contains(passed, cut.Find("button, a").ClassList);
+	}
+
+	/// <summary>
+	/// A change of variant or outline swaps the button's own class and leaves the developer's alone.
+	/// </summary>
+	[Fact]
+	public void VariantAndOutline_Changed_SwapOnlyTheirOwnClass() {
+		var cut = Render<BuiButton>(p => p.Add(c => c.Class, "btn-outline-primary").Add(c => c.Variant, Variant.Danger).Add(c => c.Outline, true));
+
+		Assert.Equal(["btn", "btn-outline-primary", "btn-outline-danger"], cut.Find("button").ClassList);
+
+		cut.Render(p => p.Add(c => c.Variant, Variant.Success));
+		Assert.Equal(["btn", "btn-outline-primary", "btn-outline-success"], cut.Find("button").ClassList);
+
+		cut.Render(p => p.Add(c => c.Outline, false));
+		Assert.Equal(["btn", "btn-outline-primary", "btn-success"], cut.Find("button").ClassList);
+
+		cut.Render(p => p.Add(c => c.Variant, Variant.None));
+		Assert.Equal(["btn", "btn-outline-primary"], cut.Find("button").ClassList);
+	}
+
+	/// <summary>
 	/// A disabled button is disabled for the browser too, so it can't be focused or submit a form, and its OnClick doesn't fire.
 	/// It used to get only the .disabled class.
 	/// </summary>

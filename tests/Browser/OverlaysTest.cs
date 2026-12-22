@@ -178,4 +178,18 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 
 		await Assertions.Expect(this.page.Locator(".modal")).ToBeHiddenAsync();
 	}
+
+	/// <summary>
+	/// An offcanvas panel leaves the screen when its own close button is clicked, on a page that does not listen
+	/// for it closing. It stayed open.
+	/// </summary>
+	[Fact]
+	public async Task AnOffcanvas_ClosesFromItsOwnButton() {
+		await this.page.Locator("#show-panel").ClickAsync();
+		await Assertions.Expect(this.page.Locator(".offcanvas")).ToBeInViewportAsync();
+
+		await this.page.Locator(".offcanvas .btn-close").ClickAsync();
+
+		await Assertions.Expect(this.page.Locator(".offcanvas")).Not.ToBeInViewportAsync();
+	}
 }

@@ -8,7 +8,7 @@
 		}
 
 		@if (Closeable) {
-			<BuiButton Class="btn-close" Type="ButtonType.Button" OnClick="@(async () => await Hide())"></BuiButton>
+			<BuiCloseButton OnClick="@(async () => await Hide())" />
 		}
 	</div>
 

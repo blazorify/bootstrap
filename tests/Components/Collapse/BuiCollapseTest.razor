@@ -1,0 +1,35 @@
+@using System
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiCollapseTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// The panel carries its ID, so the button that opens it can name it in <c>aria-controls</c>. The ID was ignored.
+	/// </summary>
+	[Fact]
+	public void ID_IsRendered() {
+		var cut = Render(@<BuiCollapse ID="details">Text</BuiCollapse>);
+
+		Assert.Equal("details", cut.Find(".collapse").Id);
+	}
+
+	/// <summary>
+	/// A collapse shows its content when it is open from the start, and follows <c>Open</c> both ways afterwards.
+	/// </summary>
+	[Fact]
+	public void Open_ShowsAndHidesTheContent() {
+		var cut = Render<BuiCollapse>(parameters => parameters.Add(p => p.Open, true).AddChildContent("Text"));
+
+		Assert.Equal(["collapse", "show"], cut.Find("div").ClassList);
+
+		cut.Render(parameters => parameters.Add(p => p.Open, false));
+		cut.WaitForAssertion(() => Assert.Equal(["collapse"], cut.Find("div").ClassList));
+
+		cut.Render(parameters => parameters.Add(p => p.Open, true));
+		cut.WaitForAssertion(() => Assert.Equal(["collapse", "show"], cut.Find("div").ClassList));
+	}
+}

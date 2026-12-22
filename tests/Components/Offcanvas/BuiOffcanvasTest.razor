@@ -1,0 +1,57 @@
+@using System.Threading.Tasks
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiOffcanvasTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// The close button is Bootstrap's own, with a name a screen reader can say, and it closes the panel. It had no
+	/// name and carried <c>.btn</c> as well, whose padding and border changed its size.
+	/// </summary>
+	[Fact]
+	public void CloseButton_IsNamedAndCloses() {
+		var cut = Render(@<BuiOffcanvas Open="true">Menu</BuiOffcanvas>);
+
+		var button = cut.Find(".offcanvas-header button");
+
+		Assert.Equal("btn-close", button.ClassName?.Trim());
+		Assert.Equal("Close", button.GetAttribute("aria-label"));
+
+		var hidden = 0;
+
+		cut = Render(@<BuiOffcanvas Open="true" OnHide="() => hidden++">Menu</BuiOffcanvas>);
+		cut.Find(".offcanvas-header button").Click();
+
+		Assert.Equal(1, hidden);
+	}
+
+	/// <summary>
+	/// The panel opens from code and closes from its own button with nothing around it rendering again. Its classes
+	/// were rebuilt only when its parent rendered, so it stayed shut, or stayed open after its button was clicked.
+	/// </summary>
+	[Fact]
+	public async Task ShowAndClose_DoNotNeedTheParentToRender() {
+		var cut = Render<BuiOffcanvas>();
+
+		await cut.InvokeAsync(() => cut.Instance.Show());
+		Assert.Contains("show", cut.Find(".offcanvas").ClassList);
+
+		cut.Find(".offcanvas-header button").Click();
+		Assert.DoesNotContain("show", cut.Find(".offcanvas").ClassList);
+	}
+
+	/// <summary>
+	/// A panel open from its markup closes from its own button too.
+	/// </summary>
+	[Fact]
+	public void Close_HidesAPanelOpenFromTheStart() {
+		var cut = Render<BuiOffcanvas>(parameters => parameters.Add(p => p.Open, true));
+
+		cut.Find(".offcanvas-header button").Click();
+
+		Assert.DoesNotContain("show", cut.Find(".offcanvas").ClassList);
+	}
+}

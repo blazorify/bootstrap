@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Blazorify.Bootstrap.Attributes;
+using Blazorify.Bootstrap.Utilities;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -49,21 +50,19 @@ namespace Blazorify.Bootstrap {
 		protected override async Task OnBindClassAppliedAsync() {
 			await base.OnBindClassAppliedAsync();
 
-			foreach (var variant in Enum.GetValues<Variant>()) {
-				if (variant is Variant.None or Variant.Link) {
-					continue;
-				}
-
-				var name = variant.ToString().ToLowerInvariant();
-
-				// Variant binds btn-{name}; an outline button carries btn-outline-{name} in its place.
-				if (this.Outline && variant == this.Variant) {
-					this.ClassList.Remove($"btn-{name}");
-					this.ClassList.Add($"btn-outline-{name}");
-				} else {
-					this.ClassList.Remove($"btn-outline-{name}");
-				}
+			if (!this.Outline || this.Variant is Variant.None or Variant.Link) {
+				return;
 			}
+
+			var name = this.Variant.ToString().ToLowerInvariant();
+
+			// Variant binds btn-{name}; an outline button carries btn-outline-{name} in its place. A class the
+			// caller passed stays, even when it is the same one.
+			if (!new CssClass(this.Class).Exists($"btn-{name}")) {
+				this.ClassList.Remove($"btn-{name}");
+			}
+
+			this.ClassList.Add($"btn-outline-{name}");
 		}
 
 		protected virtual async Task HandleClick(MouseEventArgs args) {

@@ -1,0 +1,96 @@
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiAccordionTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	private static List<String?> OpenPanels(IRenderedComponent<IComponent> cut) {
+		return [.. cut.FindAll(".accordion-collapse.show").Select(e => e.TextContent.Trim())];
+	}
+
+	/// <summary>
+	/// Bootstrap's own markup: a button in a heading, saying whether its panel is open and which panel that is.
+	/// </summary>
+	[Fact]
+	public void Items_RenderBootstrapsMarkup() {
+		var cut = Render(
+			@<BuiAccordion>
+				<BuiAccordionItem Header="Shipping" Open="true">Two days</BuiAccordionItem>
+				<BuiAccordionItem Header="Returns">Free</BuiAccordionItem>
+			</BuiAccordion>
+		);
+
+		var buttons = cut.FindAll(".accordion > .accordion-item > h2.accordion-header > button.accordion-button");
+		var panels = cut.FindAll(".accordion-item > .accordion-collapse.collapse");
+
+		Assert.Equal(["Shipping", "Returns"], buttons.Select(e => e.TextContent.Trim()));
+		Assert.Equal(["true", "false"], buttons.Select(e => e.GetAttribute("aria-expanded")));
+		Assert.Equal([false, true], buttons.Select(e => e.ClassList.Contains("collapsed")));
+		Assert.Equal(panels.Select(e => e.Id), buttons.Select(e => e.GetAttribute("aria-controls")));
+		Assert.Equal(2, panels.Select(e => e.Id).Distinct().Count());
+		Assert.Equal(["Two days"], OpenPanels(cut));
+		Assert.Equal("Free", panels[1].QuerySelector(".accordion-body")!.TextContent.Trim());
+	}
+
+	/// <summary>
+	/// Opening an item closes the one that was open, unless the accordion is always open; a second click closes it.
+	/// </summary>
+	[Theory]
+	[InlineData(false, new[] { "Free" })]
+	[InlineData(true, new[] { "Two days", "Free" })]
+	public void Click_OpensAnItem(Boolean alwaysOpen, String[] expected) {
+		var cut = Render(
+			@<BuiAccordion AlwaysOpen="alwaysOpen">
+				<BuiAccordionItem Header="Shipping" Open="true">Two days</BuiAccordionItem>
+				<BuiAccordionItem Header="Returns">Free</BuiAccordionItem>
+			</BuiAccordion>
+		);
+
+		cut.FindAll("button")[1].Click();
+		cut.WaitForAssertion(() => Assert.Equal(expected, OpenPanels(cut)));
+
+		cut.FindAll("button")[1].Click();
+		cut.WaitForAssertion(() => Assert.Equal(expected.Except(["Free"]), OpenPanels(cut)));
+	}
+
+	/// <summary>
+	/// The page changing an item's <c>Open</c> opens it and closes the others; the page rendering again for another
+	/// reason leaves the visitor's choice alone.
+	/// </summary>
+	[Fact]
+	public void Open_OverridesTheVisitorOnlyWhenItChanges() {
+		var cut = Render<BuiAccordion>(parameters => parameters.Add(p => p.ChildContent, this.Items(true, false)));
+
+		cut.FindAll("button")[0].Click();
+		cut.Render(parameters => parameters.Add(p => p.ChildContent, this.Items(true, false)));
+		cut.WaitForAssertion(() => Assert.Empty(OpenPanels(cut)));
+
+		cut.FindAll("button")[0].Click();
+		cut.Render(parameters => parameters.Add(p => p.ChildContent, this.Items(true, true)));
+		cut.WaitForAssertion(() => Assert.Equal(["Free"], OpenPanels(cut)));
+	}
+
+	private RenderFragment Items(Boolean first, Boolean second) {
+		return
+			@<text>
+				<BuiAccordionItem Header="Shipping" Open="first">Two days</BuiAccordionItem>
+				<BuiAccordionItem Header="Returns" Open="second">Free</BuiAccordionItem>
+			</text>;
+	}
+
+	[Fact]
+	public void FlushAndHeaderTag_AreRendered() {
+		var cut = Render(
+			@<BuiAccordion Flush="true" HeaderTag="h4">
+				<BuiAccordionItem Header="Shipping">Two days</BuiAccordionItem>
+			</BuiAccordion>
+		);
+
+		Assert.NotNull(cut.Find(".accordion.accordion-flush h4.accordion-header > button"));
+	}
+}
