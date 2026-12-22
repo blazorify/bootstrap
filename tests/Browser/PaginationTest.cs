@@ -65,4 +65,38 @@ public sealed class PaginationTest : IClassFixture<BrowserHost>, IAsyncLifetime 
 
 		await Assertions.Expect(this.page).ToHaveURLAsync($"{this.host.Address}/pagination?page=2");
 	}
+
+	/// <summary>
+	/// On a phone the list fits the card it sits in, with the next arrow whole, wherever in the list the visitor is.
+	/// Page 10 of 20 ran past the edge and its next arrow was cut off.
+	/// </summary>
+	[Theory]
+	[InlineData("of-20-10")]
+	[InlineData("of-20-18")]
+	[InlineData("of-200-100")]
+	[InlineData("of-200-198")]
+	public async Task OnAPhone_TheListFitsItsBox(String list) {
+		await this.page.SetViewportSizeAsync(390, 844);
+
+		var box = (await this.page.Locator($"#{list}").BoundingBoxAsync())!;
+		var next = (await this.page.Locator($"#{list} [aria-label=Next]").BoundingBoxAsync())!;
+
+		Assert.True(next.X + next.Width <= box.X + box.Width, $"next ends at {next.X + next.Width}, its box at {box.X + box.Width}");
+	}
+
+	/// <summary>
+	/// A wide screen shows the neighbours of the current page; a phone leaves them out and keeps the current page.
+	/// </summary>
+	[Theory]
+	[InlineData(390, "« 1 … 10 … 20 »")]
+	[InlineData(1280, "« 1 … 9 10 11 … 20 »")]
+	public async Task TheWidth_DecidesWhichPagesShow(Int32 width, String expected) {
+		await this.page.SetViewportSizeAsync(width, 844);
+
+		var shown = await this.page.Locator("#of-20-10 .page-link").EvaluateAllAsync<String[]>(
+			"links => links.filter(link => link.offsetWidth > 0).map(link => link.textContent.trim())"
+		);
+
+		Assert.Equal(expected, String.Join(" ", shown));
+	}
 }

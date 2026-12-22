@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Blazorify.Bootstrap.Attributes;
 using Microsoft.AspNetCore.Components;
@@ -31,7 +30,8 @@ namespace Blazorify.Bootstrap {
 		public EventCallback<Int32> PageChanged { get; set; }
 
 		/// <summary>
-		/// How many pages there are. Above 7, the pages far from the current one are shortened to an ellipsis.
+		/// How many pages there are. Above 7, the pages far from the current one are shortened to an ellipsis; a phone
+		/// shows only the first, the current and the last page above 5.
 		/// Leave it out to write the items yourself.
 		/// </summary>
 		[Parameter]
@@ -67,32 +67,37 @@ namespace Blazorify.Bootstrap {
 			await this.PageChanged.InvokeAsync(page);
 		}
 
-		// Each ellipsis is a negative number: minus the page before it, so no two are alike.
-		private List<Int32> GetNumbers() {
-			if (this.PageCount <= 7) {
-				return [.. Enumerable.Range(1, this.PageCount)];
+		// The pages to draw with the classes that keep some of them to one kind of screen: a phone leaves out the
+		// neighbours of the current page, or the arrows would not fit beside them. An ellipsis has a negative number.
+		private List<(Int32 Number, String? Class)> GetItems() {
+			var shortened = this.PageCount > 7;
+			var shortenedOnPhone = this.PageCount > 5;
+			var items = new List<(Int32 Number, String? Class)> { (1, null) };
+
+			// An ellipsis that hides a single page takes the room the page itself would, so a wide screen shows the page.
+			var skipsBefore = shortened && this.current > 4;
+			var skipsAfter = shortened && this.current < this.PageCount - 3;
+
+			if (skipsBefore || (shortenedOnPhone && this.current > 2)) {
+				items.Add((-1, skipsBefore ? null : "d-sm-none"));
 			}
 
-			var numbers = new List<Int32>();
-			var previous = 0;
+			var from = skipsBefore ? this.current - 1 : 2;
+			var to = skipsAfter ? this.current + 1 : this.PageCount - 1;
 
-			foreach (var number in new[] { 1, this.current - 1, this.current, this.current + 1, this.PageCount }) {
-				if (number <= previous || number > this.PageCount) {
-					continue;
-				}
-
-				// An ellipsis that hides a single page takes the room the page itself would.
-				if (number - previous == 2) {
-					numbers.Add(number - 1);
-				} else if (number - previous > 2) {
-					numbers.Add(-previous);
-				}
-
-				numbers.Add(number);
-				previous = number;
+			for (var number = from; number <= to; number++) {
+				items.Add((number, shortenedOnPhone && number != this.current ? "d-none d-sm-block" : null));
 			}
 
-			return numbers;
+			if (skipsAfter || (shortenedOnPhone && this.current < this.PageCount - 1)) {
+				items.Add((-this.PageCount, skipsAfter ? null : "d-sm-none"));
+			}
+
+			if (this.PageCount > 1) {
+				items.Add((this.PageCount, null));
+			}
+
+			return items;
 		}
 	}
 }
