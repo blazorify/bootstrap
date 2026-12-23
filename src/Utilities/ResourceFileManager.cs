@@ -7,21 +7,24 @@ using System.Reflection;
 
 namespace Blazorify.Bootstrap {
 	public class ResourceFileManager {
-		// The folders are the process's, not one site's: two sites in a process would write the same files.
-		private static readonly ConcurrentDictionary<String, ThemeFolder> folders = new(StringComparer.OrdinalIgnoreCase);
-
+		private readonly ConcurrentDictionary<String, ThemeFolder> folders = new(StringComparer.OrdinalIgnoreCase);
 		private readonly ILogger<ResourceFileManager> logger;
+		private readonly SiteFolder siteFolder;
 
-		public ResourceFileManager(ILogger<ResourceFileManager> logger) {
+		public ResourceFileManager(ILogger<ResourceFileManager> logger) : this(logger, new SiteFolder()) {
+		}
+
+		internal ResourceFileManager(ILogger<ResourceFileManager> logger, SiteFolder siteFolder) {
 			this.logger = logger;
+			this.siteFolder = siteFolder;
 		}
 
 		/// <summary>
 		/// Ensures the embedded SCSS resources for a theme exist on disk and returns the root directory.
 		/// </summary>
 		public String EnsureThemeOnDisk(BootstrapThemeOptions theme) {
-			var tempRoot = Path.Combine(Path.GetTempPath(), "blazorify-bootstrap", theme.Namespace);
-			var folder = folders.GetOrAdd(theme.Namespace, _ => new ThemeFolder());
+			var tempRoot = Path.Combine(this.siteFolder.Path, theme.Namespace);
+			var folder = this.folders.GetOrAdd(theme.Namespace, _ => new ThemeFolder());
 
 			// Written once, while the others wait: a compiler reading a half-written file makes a broken stylesheet.
 			lock (folder) {
