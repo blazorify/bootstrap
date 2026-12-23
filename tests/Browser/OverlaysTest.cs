@@ -85,6 +85,82 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// Tab passes over a disabled toggle, so Enter cannot open its menu. Its style stopped the mouse only, and the
+	/// keyboard reached it and opened the menu.
+	/// </summary>
+	[Fact]
+	public async Task ADisabledDropdown_IsPassedOverByTheKeyboard() {
+		var toggle = this.page.Locator("#disabled .dropdown-toggle");
+
+		await Assertions.Expect(toggle).ToBeDisabledAsync();
+
+		// The toggle before the disabled one; the next Tab stop after it is the button that shows the modal.
+		await this.page.Locator("#start .dropdown-toggle").FocusAsync();
+		await this.page.Keyboard.PressAsync("Tab");
+
+		await Assertions.Expect(this.page.Locator("#show")).ToBeFocusedAsync();
+		await Assertions.Expect(this.page.Locator("#disabled .dropdown-menu")).ToBeHiddenAsync();
+	}
+
+	/// <summary>
+	/// Escape closes an open menu while its toggle has the focus, and leaves the focus there. Nothing happened,
+	/// because browsers raise no keypress for Escape.
+	/// </summary>
+	[Fact]
+	public async Task ADropdown_ClosesOnEscape() {
+		var toggle = this.page.Locator("#menu .dropdown-toggle");
+
+		await toggle.ClickAsync();
+		await Assertions.Expect(this.page.Locator("#menu .dropdown-menu")).ToBeVisibleAsync();
+
+		await this.page.Keyboard.PressAsync("Escape");
+
+		await Assertions.Expect(this.page.Locator("#menu .dropdown-menu")).ToBeHiddenAsync();
+		await Assertions.Expect(toggle).ToBeFocusedAsync();
+	}
+
+	/// <summary>
+	/// Escape closes an open menu while one of its items has the focus, and gives the focus back to the toggle,
+	/// so the keyboard carries on from there. The items are beside the toggle, which never hears their keys.
+	/// </summary>
+	[Fact]
+	public async Task ADropdown_ClosesOnEscapeFromAnItem() {
+		var toggle = this.page.Locator("#grouped .dropdown-toggle");
+		var item = this.page.Locator("#grouped .dropdown-item");
+
+		await toggle.ClickAsync();
+		await Assertions.Expect(item).ToBeVisibleAsync();
+		await item.FocusAsync();
+		await Assertions.Expect(item).ToBeFocusedAsync();
+
+		await this.page.Keyboard.PressAsync("Escape");
+
+		await Assertions.Expect(this.page.Locator("#grouped .dropdown-menu")).ToBeHiddenAsync();
+		await Assertions.Expect(toggle).ToBeFocusedAsync();
+	}
+
+	/// <summary>
+	/// Enter and Space each open the menu with one press and close it with the next. A press handled twice would
+	/// leave it as it was.
+	/// </summary>
+	[Theory]
+	[InlineData("Enter")]
+	[InlineData("Space")]
+	public async Task ADropdown_TogglesOncePerKeyPress(String key) {
+		var menu = this.page.Locator("#menu .dropdown-menu");
+
+		await this.page.Locator("#menu .dropdown-toggle").FocusAsync();
+
+		await this.page.Keyboard.PressAsync(key);
+		await this.page.WaitForTimeoutAsync(300);
+		await Assertions.Expect(menu).ToBeVisibleAsync();
+
+		await this.page.Keyboard.PressAsync(key);
+		await this.page.WaitForTimeoutAsync(300);
+		await Assertions.Expect(menu).ToBeHiddenAsync();
+	}
+
+	/// <summary>
 	/// A modal shown from code covers the page with a backdrop and stops it scrolling until it is hidden.
 	/// </summary>
 	[Fact]

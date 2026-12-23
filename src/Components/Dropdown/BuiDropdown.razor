@@ -1,7 +1,7 @@
 @namespace Blazorify.Bootstrap
 @inherits BuiContentComponentBase
 
-<div @attributes="AdditionalAttributes" @ref="elementReference" class="dropdown @ClassList" data-bs-theme="@ThemeAttribute" style="@Style">
+<div @attributes="AdditionalAttributes" @ref="elementReference" class="dropdown @ClassList" data-bs-theme="@ThemeAttribute" style="@Style" @onkeydown="HandleKeyDown">
 	<CascadingValue Value="State">
 		@ChildContent
 	</CascadingValue>

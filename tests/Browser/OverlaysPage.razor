@@ -18,7 +18,7 @@
 	<BuiDropdown Class="btn-group">
 		<BuiDropdownToggle Variant="Variant.Secondary">Grouped</BuiDropdownToggle>
 		<BuiDropdownMenu>
-			<BuiDropdownMenuItem>Item</BuiDropdownMenuItem>
+			<BuiDropdownMenuItem Href="#">Item</BuiDropdownMenuItem>
 		</BuiDropdownMenu>
 	</BuiDropdown>
 	</div>
@@ -47,6 +47,14 @@
 		</BuiDropdownMenu>
 	</BuiDropdown>
 	</div>
+	</div>
+	<div id="disabled" class="mt-3">
+	<BuiDropdown>
+		<BuiDropdownToggle Variant="Variant.Secondary" Disabled="true">Disabled</BuiDropdownToggle>
+		<BuiDropdownMenu>
+			<BuiDropdownMenuItem>Item</BuiDropdownMenuItem>
+		</BuiDropdownMenu>
+	</BuiDropdown>
 	</div>
 	<output id="picked">@picked</output>
 	<button id="show" @onclick="() => modal!.Show()">Show</button>

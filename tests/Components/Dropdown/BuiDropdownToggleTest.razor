@@ -1,0 +1,120 @@
+@using System
+@using System.Collections.Generic
+@namespace Blazorify.Bootstrap
+@inherits BunitContext
+
+@code {
+	public BuiDropdownToggleTest() {
+		JSInterop.Mode = JSRuntimeMode.Loose;
+	}
+
+	/// <summary>
+	/// One click raises OnClick once and opens the menu. It was raised twice, so a page that counted clicks, or
+	/// loaded the menu's items on a click, did it twice.
+	/// </summary>
+	[Fact]
+	public void Click_RaisesOnClickOnceAndOpensTheMenu() {
+		var clicks = 0;
+		var cut = Render(
+			@<BuiDropdown>
+				<BuiDropdownToggle OnClick="() => clicks++">Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		cut.Find("button").Click();
+
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".dropdown-menu").ClassList));
+		Assert.Equal(1, clicks);
+	}
+
+	/// <summary>
+	/// A disabled toggle is disabled for the browser too, so it can't be reached with Tab and a screen reader says so,
+	/// and it neither fires nor opens its menu. It had only the .disabled class, and Enter on it opened the menu.
+	/// </summary>
+	[Fact]
+	public void Click_WhenDisabled_DoesNothing() {
+		var clicks = 0;
+		var cut = Render(
+			@<BuiDropdown>
+				<BuiDropdownToggle Disabled="true" OnClick="() => clicks++">Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		Assert.True(cut.Find("button").HasAttribute("disabled"));
+
+		cut.Find("button").Click();
+
+		Assert.Equal(0, clicks);
+		Assert.DoesNotContain("show", cut.Find(".dropdown-menu").ClassList);
+	}
+
+	/// <summary>
+	/// The focus goes back to the toggle once, when Escape closes an open menu. Escape in a dropdown that is
+	/// already closed leaves the focus where the visitor put it.
+	/// </summary>
+	[Fact]
+	public void Escape_MovesTheFocusOnlyWhenItClosesTheMenu() {
+		var cut = Render(
+			@<BuiDropdown>
+				<BuiDropdownToggle>Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		cut.Find(".dropdown-item").KeyDown("Escape");
+
+		JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+
+		cut.Find("button").Click();
+		cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".dropdown-menu").ClassList));
+
+		cut.Find(".dropdown-item").KeyDown("Escape");
+
+		cut.WaitForAssertion(() => Assert.DoesNotContain("show", cut.Find(".dropdown-menu").ClassList));
+		JSInterop.VerifyFocusAsyncInvoke();
+
+		cut.Find(".dropdown-item").KeyDown("Escape");
+
+		JSInterop.VerifyFocusAsyncInvoke();
+	}
+
+	/// <summary>
+	/// A page's own @onkeydown on the dropdown and on its toggle hears every key once, whether the menu is open,
+	/// closed or its toggle disabled, and Escape still closes the menu. The component's handler took its place.
+	/// </summary>
+	[Theory]
+	[InlineData("a", false, false)]
+	[InlineData("a", true, false)]
+	[InlineData("a", false, true)]
+	[InlineData("Escape", false, false)]
+	[InlineData("Escape", true, false)]
+	[InlineData("Escape", false, true)]
+	public void KeyDown_CallsThePagesOwnHandlers(String key, Boolean open, Boolean disabled) {
+		var onDropdown = new List<String>();
+		var onToggle = new List<String>();
+		var cut = Render(
+			@<BuiDropdown @onkeydown="args => onDropdown.Add(args.Key)">
+				<BuiDropdownToggle Disabled="disabled" @onkeydown="args => onToggle.Add(args.Key)">Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		if (open) {
+			cut.Find("button").Click();
+			cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".dropdown-menu").ClassList));
+		}
+
+		cut.Find("button").KeyDown(key);
+
+		cut.WaitForAssertion(() => Assert.Equal(new[] { key }, onDropdown));
+		Assert.Equal(new[] { key }, onToggle);
+		cut.WaitForAssertion(() => Assert.Equal(open && key != "Escape", cut.Find(".dropdown-menu").ClassList.Contains("show")));
+
+		cut.Find(".dropdown-item").KeyDown(key);
+
+		cut.WaitForAssertion(() => Assert.Equal(new[] { key, key }, onDropdown));
+		Assert.Single(onToggle);
+	}
+}

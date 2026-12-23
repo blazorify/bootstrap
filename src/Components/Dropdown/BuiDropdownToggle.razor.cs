@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Blazorify.Bootstrap {
 	public partial class BuiDropdownToggle : BuiButton {
+		private ElementReference element;
+
 		[Parameter]
 		public override ButtonType Type { get; set; } = ButtonType.Button;
 
@@ -30,6 +32,7 @@ namespace Blazorify.Bootstrap {
 			if (firstRender) {
 				ArgumentNullException.ThrowIfNull(this.State);
 
+				this.State.ToggleElement = this.element;
 				this.State.OnChange(state => state.Open, open => this.Open = open);
 			}
 		}
@@ -37,27 +40,23 @@ namespace Blazorify.Bootstrap {
 		protected override async Task HandleClick(MouseEventArgs args) {
 			ArgumentNullException.ThrowIfNull(this.State);
 
-			await base.HandleClick(args);
-
-			if (!this.Disabled) {
-				await this.OnClick.InvokeAsync(args);
+			if (this.Disabled) {
+				return;
 			}
+
+			await base.HandleClick(args);
 
 			this.State.Open = !this.State.Open;
 		}
 
 		protected async Task HandleKeypress(KeyboardEventArgs args) {
-			await Task.CompletedTask;
-
 			ArgumentNullException.ThrowIfNull(this.State);
 
-			if (this.Disabled || !this.Open) {
-				return;
-			}
-
-			if (args.Key == "Escape") {
+			if (args.Key == "Escape" && this.Open && !this.Disabled) {
 				this.State.Open = false;
 			}
+
+			await this.InvokeCallerKeyDownAsync(args);
 		}
 	}
 }
