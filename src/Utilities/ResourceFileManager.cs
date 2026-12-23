@@ -7,19 +7,33 @@ using System.Reflection;
 
 namespace Blazorify.Bootstrap {
 	public class ResourceFileManager {
+		private readonly ConcurrentDictionary<String, ThemeFolder> folders = new(StringComparer.OrdinalIgnoreCase);
 		private readonly ILogger<ResourceFileManager> logger;
-		private readonly ConcurrentDictionary<String, String> extractedThemes = new(StringComparer.OrdinalIgnoreCase);
+		private readonly SiteFolder siteFolder;
 
-		public ResourceFileManager(ILogger<ResourceFileManager> logger) {
+		public ResourceFileManager(ILogger<ResourceFileManager> logger) : this(logger, new SiteFolder()) {
+		}
+
+		internal ResourceFileManager(ILogger<ResourceFileManager> logger, SiteFolder siteFolder) {
 			this.logger = logger;
+			this.siteFolder = siteFolder;
 		}
 
 		/// <summary>
 		/// Ensures the embedded SCSS resources for a theme exist on disk and returns the root directory.
 		/// </summary>
 		public String EnsureThemeOnDisk(BootstrapThemeOptions theme) {
-			return this.extractedThemes.GetOrAdd(theme.Namespace, _ => {
-				var tempRoot = Path.Combine(Path.GetTempPath(), "blazorify-bootstrap", theme.Namespace);
+			var tempRoot = Path.Combine(this.siteFolder.Path, theme.Namespace);
+			var folder = this.folders.GetOrAdd(theme.Namespace, _ => new ThemeFolder());
+
+			// Written once, while the others wait: a compiler reading a half-written file makes a broken stylesheet.
+			lock (folder) {
+				// Systems clean old files out of their temp folder, one by one, while the site still runs. Only the
+				// missing ones are written then, because another theme may be reading the others.
+				var written = folder.Assembly == theme.Assembly;
+
+				folder.Assembly = null;
+
 				this.logger.LogDebug("Extracting SCSS resources for {namespace} to {path}", theme.Namespace, tempRoot);
 				Directory.CreateDirectory(tempRoot);
 
@@ -33,14 +47,20 @@ namespace Blazorify.Bootstrap {
 					var relativePath = this.GetRelativePathFromResource(relativeName);
 					var outputPath = Path.Combine(tempRoot, relativePath);
 
+					if (written && File.Exists(outputPath)) {
+						continue;
+					}
+
 					Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
 
 					var bytes = theme.Assembly.GetResource(resourceName);
 					File.WriteAllBytes(outputPath, bytes);
 				}
 
+				folder.Assembly = theme.Assembly;
+
 				return tempRoot;
-			});
+			}
 		}
 
 		private String GetRelativePathFromResource(String resourceName) {
@@ -58,6 +78,13 @@ namespace Blazorify.Bootstrap {
 			}
 
 			return fileName;
+		}
+
+		private sealed class ThemeFolder {
+			/// <summary>
+			/// The assembly whose files are in the folder, or <c>null</c> until they have all been written.
+			/// </summary>
+			public Assembly? Assembly { get; set; }
 		}
 	}
 }
