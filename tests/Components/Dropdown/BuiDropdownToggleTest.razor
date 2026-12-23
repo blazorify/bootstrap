@@ -1,4 +1,5 @@
 @using System
+@using System.Collections.Generic
 @namespace Blazorify.Bootstrap
 @inherits BunitContext
 
@@ -77,5 +78,43 @@
 		cut.Find(".dropdown-item").KeyDown("Escape");
 
 		JSInterop.VerifyFocusAsyncInvoke();
+	}
+
+	/// <summary>
+	/// A page's own @onkeydown on the dropdown and on its toggle hears every key once, whether the menu is open,
+	/// closed or its toggle disabled, and Escape still closes the menu. The component's handler took its place.
+	/// </summary>
+	[Theory]
+	[InlineData("a", false, false)]
+	[InlineData("a", true, false)]
+	[InlineData("a", false, true)]
+	[InlineData("Escape", false, false)]
+	[InlineData("Escape", true, false)]
+	[InlineData("Escape", false, true)]
+	public void KeyDown_CallsThePagesOwnHandlers(String key, Boolean open, Boolean disabled) {
+		var onDropdown = new List<String>();
+		var onToggle = new List<String>();
+		var cut = Render(
+			@<BuiDropdown @onkeydown="args => onDropdown.Add(args.Key)">
+				<BuiDropdownToggle Disabled="disabled" @onkeydown="args => onToggle.Add(args.Key)">Menu</BuiDropdownToggle>
+				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
+			</BuiDropdown>
+		);
+
+		if (open) {
+			cut.Find("button").Click();
+			cut.WaitForAssertion(() => Assert.Contains("show", cut.Find(".dropdown-menu").ClassList));
+		}
+
+		cut.Find("button").KeyDown(key);
+
+		cut.WaitForAssertion(() => Assert.Equal(new[] { key }, onDropdown));
+		Assert.Equal(new[] { key }, onToggle);
+		cut.WaitForAssertion(() => Assert.Equal(open && key != "Escape", cut.Find(".dropdown-menu").ClassList.Contains("show")));
+
+		cut.Find(".dropdown-item").KeyDown(key);
+
+		cut.WaitForAssertion(() => Assert.Equal(new[] { key, key }, onDropdown));
+		Assert.Single(onToggle);
 	}
 }

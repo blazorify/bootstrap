@@ -50,17 +50,13 @@ namespace Blazorify.Bootstrap {
 		}
 
 		protected async Task HandleKeypress(KeyboardEventArgs args) {
-			await Task.CompletedTask;
-
 			ArgumentNullException.ThrowIfNull(this.State);
 
-			if (this.Disabled || !this.Open) {
-				return;
-			}
-
-			if (args.Key == "Escape") {
+			if (args.Key == "Escape" && this.Open && !this.Disabled) {
 				this.State.Open = false;
 			}
+
+			await this.InvokeCallerKeyDownAsync(args);
 		}
 	}
 }
