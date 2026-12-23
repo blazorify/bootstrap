@@ -2,6 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using Blazorify.Bootstrap;
 using Blazorify.Sass;
+using Microsoft.Extensions.Logging;
 
 namespace Microsoft.Extensions.DependencyInjection {
 	public static class AddBlazorifyExtension {
@@ -9,7 +10,11 @@ namespace Microsoft.Extensions.DependencyInjection {
 			services.AddScoped<BuiModalService>();
 			services.AddScoped<BuiToastService>();
 			services.AddScoped<BuiThemeService>();
-			services.AddSingleton<ResourceFileManager>();
+			services.AddSingleton<SiteFolder>();
+			services.AddSingleton(provider => new ResourceFileManager(
+				provider.GetRequiredService<ILogger<ResourceFileManager>>(),
+				provider.GetRequiredService<SiteFolder>()
+			));
 			services.AddSingleton<SassCompiler>();
 
 			return services;
