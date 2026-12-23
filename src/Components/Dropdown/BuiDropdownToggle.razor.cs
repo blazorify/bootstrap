@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Blazorify.Bootstrap {
 	public partial class BuiDropdownToggle : BuiButton {
+		private ElementReference element;
+
 		[Parameter]
 		public override ButtonType Type { get; set; } = ButtonType.Button;
 
@@ -30,6 +32,7 @@ namespace Blazorify.Bootstrap {
 			if (firstRender) {
 				ArgumentNullException.ThrowIfNull(this.State);
 
+				this.State.ToggleElement = this.element;
 				this.State.OnChange(state => state.Open, open => this.Open = open);
 			}
 		}

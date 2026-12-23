@@ -66,6 +66,20 @@ namespace Blazorify.Bootstrap {
 			}
 		}
 
+		// The toggle closes the menu on its own Escape before the key gets here, so an open menu means the focus is
+		// elsewhere in the dropdown, on something that is about to be hidden.
+		private async Task HandleKeyDown(KeyboardEventArgs args) {
+			if (args.Key != "Escape" || !this.State.Open) {
+				return;
+			}
+
+			this.State.Open = false;
+
+			if (this.State.ToggleElement is ElementReference toggle) {
+				await toggle.FocusAsync();
+			}
+		}
+
 		public async Task HandleOpen(MouseEventArgs args) {
 			ArgumentNullException.ThrowIfNull(this.State);
 

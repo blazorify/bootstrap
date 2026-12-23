@@ -120,6 +120,26 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// Escape closes an open menu while one of its items has the focus, and gives the focus back to the toggle,
+	/// so the keyboard carries on from there. The items are beside the toggle, which never hears their keys.
+	/// </summary>
+	[Fact]
+	public async Task ADropdown_ClosesOnEscapeFromAnItem() {
+		var toggle = this.page.Locator("#grouped .dropdown-toggle");
+		var item = this.page.Locator("#grouped .dropdown-item");
+
+		await toggle.ClickAsync();
+		await Assertions.Expect(item).ToBeVisibleAsync();
+		await item.FocusAsync();
+		await Assertions.Expect(item).ToBeFocusedAsync();
+
+		await this.page.Keyboard.PressAsync("Escape");
+
+		await Assertions.Expect(this.page.Locator("#grouped .dropdown-menu")).ToBeHiddenAsync();
+		await Assertions.Expect(toggle).ToBeFocusedAsync();
+	}
+
+	/// <summary>
 	/// Enter and Space each open the menu with one press and close it with the next. A press handled twice would
 	/// leave it as it was.
 	/// </summary>
