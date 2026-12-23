@@ -256,6 +256,37 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// Escape on an open menu inside a modal closes only the menu, and the next one closes the modal. One press
+	/// closed both.
+	/// </summary>
+	[Theory]
+	[InlineData(".dropdown-toggle")]
+	[InlineData(".dropdown-item")]
+	public async Task AMenuInAModal_ClosesOnEscapeBeforeTheModal(String focused) {
+		var modal = this.page.Locator(".modal");
+		var menu = modal.Locator(".dropdown-menu");
+		var toggle = modal.Locator(".dropdown-toggle");
+
+		await this.page.Locator("#show").ClickAsync();
+		await Assertions.Expect(modal).ToBeFocusedAsync();
+
+		await toggle.ClickAsync();
+		await Assertions.Expect(menu).ToBeVisibleAsync();
+		await modal.Locator(focused).FocusAsync();
+
+		await this.page.Keyboard.PressAsync("Escape");
+
+		await Assertions.Expect(menu).ToBeHiddenAsync();
+		await this.page.WaitForTimeoutAsync(300);
+		await Assertions.Expect(modal).ToBeVisibleAsync();
+		await Assertions.Expect(toggle).ToBeFocusedAsync();
+
+		await this.page.Keyboard.PressAsync("Escape");
+
+		await Assertions.Expect(modal).ToBeHiddenAsync();
+	}
+
+	/// <summary>
 	/// An offcanvas panel leaves the screen when its own close button is clicked, on a page that does not listen
 	/// for it closing. It stayed open.
 	/// </summary>
