@@ -28,8 +28,8 @@
 	}
 
 	/// <summary>
-	/// A disabled toggle neither fires nor opens its menu. Its style stops the mouse, but Enter on it still opened
-	/// the menu.
+	/// A disabled toggle is disabled for the browser too, so it can't be reached with Tab and a screen reader says so,
+	/// and it neither fires nor opens its menu. It had only the .disabled class, and Enter on it opened the menu.
 	/// </summary>
 	[Fact]
 	public void Click_WhenDisabled_DoesNothing() {
@@ -40,6 +40,8 @@
 				<BuiDropdownMenu><BuiDropdownMenuItem>Item</BuiDropdownMenuItem></BuiDropdownMenu>
 			</BuiDropdown>
 		);
+
+		Assert.True(cut.Find("button").HasAttribute("disabled"));
 
 		cut.Find("button").Click();
 

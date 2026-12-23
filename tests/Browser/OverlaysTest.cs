@@ -85,15 +85,20 @@ public sealed class OverlaysTest : IClassFixture<BrowserHost>, IAsyncLifetime {
 	}
 
 	/// <summary>
-	/// Enter on a disabled toggle leaves its menu closed. Its style stops the mouse only, so the keyboard opened it.
+	/// Tab passes over a disabled toggle, so Enter cannot open its menu. Its style stopped the mouse only, and the
+	/// keyboard reached it and opened the menu.
 	/// </summary>
 	[Fact]
-	public async Task ADisabledDropdown_StaysClosedFromTheKeyboard() {
-		await this.page.Locator("#disabled .dropdown-toggle").FocusAsync();
-		await this.page.Keyboard.PressAsync("Enter");
+	public async Task ADisabledDropdown_IsPassedOverByTheKeyboard() {
+		var toggle = this.page.Locator("#disabled .dropdown-toggle");
 
-		// Nothing is expected to change, so the menu is read once an open one would have shown.
-		await this.page.WaitForTimeoutAsync(500);
+		await Assertions.Expect(toggle).ToBeDisabledAsync();
+
+		// The toggle before the disabled one; the next Tab stop after it is the button that shows the modal.
+		await this.page.Locator("#start .dropdown-toggle").FocusAsync();
+		await this.page.Keyboard.PressAsync("Tab");
+
+		await Assertions.Expect(this.page.Locator("#show")).ToBeFocusedAsync();
 		await Assertions.Expect(this.page.Locator("#disabled .dropdown-menu")).ToBeHiddenAsync();
 	}
 
