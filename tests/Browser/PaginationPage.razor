@@ -14,6 +14,9 @@
 			<BuiPagination ID="@($"of-{count}-{page}")" Page="page" PageCount="count" />
 		</div>
 	}
+	<div style="max-width: 285px">
+		<BuiPagination ID="large" Size="Size.Large" Page="10" PageCount="20" />
+	</div>
 	<BuiPagination ID="written" Justify="Justify.Center">
 		<BuiPaginationItem Href="/pagination?page=1" Active="true">1</BuiPaginationItem>
 		<BuiPaginationItem Href="/pagination?page=2">2</BuiPaginationItem>
