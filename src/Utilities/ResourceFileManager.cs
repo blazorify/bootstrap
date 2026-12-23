@@ -28,9 +28,11 @@ namespace Blazorify.Bootstrap {
 
 			// Written once, while the others wait: a compiler reading a half-written file makes a broken stylesheet.
 			lock (folder) {
-				if (folder.Assembly == theme.Assembly) {
-					return tempRoot;
-				}
+				// Systems clean old files out of their temp folder, one by one, while the site still runs. Only the
+				// missing ones are written then, because another theme may be reading the others.
+				var written = folder.Assembly == theme.Assembly;
+
+				folder.Assembly = null;
 
 				this.logger.LogDebug("Extracting SCSS resources for {namespace} to {path}", theme.Namespace, tempRoot);
 				Directory.CreateDirectory(tempRoot);
@@ -44,6 +46,10 @@ namespace Blazorify.Bootstrap {
 					var relativeName = resourceName.Substring(prefix.Length);
 					var relativePath = this.GetRelativePathFromResource(relativeName);
 					var outputPath = Path.Combine(tempRoot, relativePath);
+
+					if (written && File.Exists(outputPath)) {
+						continue;
+					}
 
 					Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
 
