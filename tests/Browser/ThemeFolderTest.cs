@@ -116,6 +116,66 @@ public sealed class ThemeFolderTest {
 		Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(folder));
 	}
 
+	/// <summary>
+	/// A theme that is first asked for after the system has cleaned the whole folder away is served all the same,
+	/// from a new folder that is as private as the first and goes with the site too. It failed until a restart.
+	/// </summary>
+	[Fact]
+	public async Task ACleanedAwayFolder_IsMadeAgain() {
+		var theme = this.ThemeOnBootstrap();
+		var site = await this.Start(theme);
+
+		await this.Get(site, "bootstrap");
+
+		Directory.Delete(this.SiteFolderOf(site), recursive: true);
+
+		Assert.Contains(".btn-primary", await this.Get(site));
+
+		var folder = this.SiteFolderOf(site);
+
+		if (!OperatingSystem.IsWindows()) {
+			Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(folder));
+		}
+
+		await site.DisposeAsync();
+
+		Assert.False(Directory.Exists(folder));
+	}
+
+	/// <summary>
+	/// The system cleans files away one by one, by their age. The missing ones are written again, and the ones that
+	/// are still there are left alone, because another theme may be reading them.
+	/// </summary>
+	[Fact]
+	public async Task CleanedAwayFiles_AreWrittenAgain() {
+		var theme = this.ThemeOnBootstrap();
+
+		await using var site = await this.Start(theme);
+
+		await this.Get(site, "bootstrap");
+
+		var bootstrap = Path.Combine(this.SiteFolderOf(site), "Blazorify.Bootstrap.Resources", "bootstrap");
+		var kept = Path.Combine(bootstrap, "_card.scss");
+		var written = File.GetLastWriteTimeUtc(kept);
+
+		File.Delete(Path.Combine(bootstrap, "_buttons.scss"));
+		Directory.Delete(Path.Combine(bootstrap, "mixins"), recursive: true);
+
+		Assert.Contains(".btn-primary", await this.Get(site));
+		Assert.Equal(written, File.GetLastWriteTimeUtc(kept));
+	}
+
+	private BootstrapThemeOptions ThemeOnBootstrap() {
+		return new BootstrapThemeOptions {
+			Assembly = new ThemeAssembly($"Themes.{nameof(ThemeFolderTest)}.index.scss", "@import \"bootstrap/bootstrap.scss\";"),
+			Namespace = $"Themes.{nameof(ThemeFolderTest)}",
+		};
+	}
+
+	private String SiteFolderOf(WebApplication site) {
+		return site.Services.GetRequiredService<SiteFolder>().Path;
+	}
+
 	private BootstrapThemeOptions Theme(String version) {
 		return new BootstrapThemeOptions {
 			Assembly = new ThemeAssembly($"Themes.{nameof(ThemeFolderTest)}.index.scss", $".{version} {{ order: 1; }}"),
@@ -142,11 +202,11 @@ public sealed class ThemeFolderTest {
 		return site;
 	}
 
-	private async Task<String> Get(WebApplication site) {
+	private async Task<String> Get(WebApplication site, String theme = "versioned") {
 		var addresses = site.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses;
 
 		using var client = new HttpClient();
-		using var response = await client.GetAsync($"{addresses.First()}/_blazorify/bootstrap/versioned.css");
+		using var response = await client.GetAsync($"{addresses.First()}/_blazorify/bootstrap/{theme}.css");
 
 		var body = await response.Content.ReadAsStringAsync();
 
