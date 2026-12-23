@@ -7,8 +7,10 @@ using System.Reflection;
 
 namespace Blazorify.Bootstrap {
 	public class ResourceFileManager {
+		// The folders are the process's, not one site's: two sites in a process would write the same files.
+		private static readonly ConcurrentDictionary<String, ThemeFolder> folders = new(StringComparer.OrdinalIgnoreCase);
+
 		private readonly ILogger<ResourceFileManager> logger;
-		private readonly ConcurrentDictionary<String, String> extractedThemes = new(StringComparer.OrdinalIgnoreCase);
 
 		public ResourceFileManager(ILogger<ResourceFileManager> logger) {
 			this.logger = logger;
@@ -18,8 +20,15 @@ namespace Blazorify.Bootstrap {
 		/// Ensures the embedded SCSS resources for a theme exist on disk and returns the root directory.
 		/// </summary>
 		public String EnsureThemeOnDisk(BootstrapThemeOptions theme) {
-			return this.extractedThemes.GetOrAdd(theme.Namespace, _ => {
-				var tempRoot = Path.Combine(Path.GetTempPath(), "blazorify-bootstrap", theme.Namespace);
+			var tempRoot = Path.Combine(Path.GetTempPath(), "blazorify-bootstrap", theme.Namespace);
+			var folder = folders.GetOrAdd(theme.Namespace, _ => new ThemeFolder());
+
+			// Written once, while the others wait: a compiler reading a half-written file makes a broken stylesheet.
+			lock (folder) {
+				if (folder.Assembly == theme.Assembly) {
+					return tempRoot;
+				}
+
 				this.logger.LogDebug("Extracting SCSS resources for {namespace} to {path}", theme.Namespace, tempRoot);
 				Directory.CreateDirectory(tempRoot);
 
@@ -39,8 +48,10 @@ namespace Blazorify.Bootstrap {
 					File.WriteAllBytes(outputPath, bytes);
 				}
 
+				folder.Assembly = theme.Assembly;
+
 				return tempRoot;
-			});
+			}
 		}
 
 		private String GetRelativePathFromResource(String resourceName) {
@@ -58,6 +69,13 @@ namespace Blazorify.Bootstrap {
 			}
 
 			return fileName;
+		}
+
+		private sealed class ThemeFolder {
+			/// <summary>
+			/// The assembly whose files are in the folder, or <c>null</c> until they have all been written.
+			/// </summary>
+			public Assembly? Assembly { get; set; }
 		}
 	}
 }
