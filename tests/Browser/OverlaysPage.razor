@@ -60,7 +60,15 @@
 	<button id="show" @onclick="() => modal!.Show()">Show</button>
 	<BuiModal @ref="modal">
 		<BuiModalHeader>Title</BuiModalHeader>
-		<BuiModalBody>Modal body</BuiModalBody>
+		<BuiModalBody>
+			Modal body
+			<BuiDropdown>
+				<BuiDropdownToggle Variant="Variant.Secondary">In a modal</BuiDropdownToggle>
+				<BuiDropdownMenu>
+					<BuiDropdownMenuItem Href="#">Item</BuiDropdownMenuItem>
+				</BuiDropdownMenu>
+			</BuiDropdown>
+		</BuiModalBody>
 		<BuiModalFooter><button id="hide" @onclick="() => modal!.Hide()">Hide</button></BuiModalFooter>
 	</BuiModal>
 	<button id="show-panel" @onclick="() => panel!.Show()">Show panel</button>

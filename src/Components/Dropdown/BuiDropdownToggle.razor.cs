@@ -26,6 +26,10 @@ namespace Blazorify.Bootstrap {
 		[CascadingParameter]
 		internal BuiDropdownSharedState? State { get; set; }
 
+		// The modal around this dropdown, if any: an Escape that closes the menu must not close it as well.
+		[CascadingParameter]
+		private BuiModal? Modal { get; set; }
+
 		protected override async Task OnAfterRenderAsync(Boolean firstRender) {
 			await base.OnAfterRenderAsync(firstRender);
 
@@ -54,6 +58,7 @@ namespace Blazorify.Bootstrap {
 
 			if (args.Key == "Escape" && this.Open && !this.Disabled) {
 				this.State.Open = false;
+				this.Modal?.IgnoreEscape();
 			}
 
 			await this.InvokeCallerKeyDownAsync(args);

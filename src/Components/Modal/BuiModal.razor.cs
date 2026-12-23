@@ -12,6 +12,7 @@ namespace Blazorify.Bootstrap {
 		private Boolean locked;
 		private ElementReference element;
 		private Boolean bouncing = false;
+		private Boolean escapeIgnored = false;
 		private Boolean declaredShown = false;
 		private Boolean shown = false;
 
@@ -138,8 +139,19 @@ namespace Blazorify.Bootstrap {
 			}
 		}
 
+		// Called by a component inside the modal that used an Escape itself. The same key press reaches the modal
+		// next, after the components inside it.
+		internal void IgnoreEscape() {
+			this.escapeIgnored = true;
+		}
+
 		private async Task HandleKeyDown(KeyboardEventArgs args) {
-			if (this.locked && this.Keyboard && args.Key == "Escape") {
+			var ignored = this.escapeIgnored;
+
+			// Good for one key press only, so the next Escape closes the modal.
+			this.escapeIgnored = false;
+
+			if (this.locked && this.Keyboard && args.Key == "Escape" && !ignored) {
 				await this.Close();
 			}
 		}

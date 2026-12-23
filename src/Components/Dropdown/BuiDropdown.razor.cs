@@ -20,6 +20,10 @@ namespace Blazorify.Bootstrap {
 		[Parameter]
 		public AutoClose AutoClose { get; set; } = AutoClose.ClickInside;
 
+		// The modal around this dropdown, if any: an Escape that closes the menu must not close it as well.
+		[CascadingParameter]
+		private BuiModal? Modal { get; set; }
+
 		internal BuiDropdownSharedState State { get; set; } = new();
 
 		protected override async Task OnAfterRenderAsync(Boolean firstRender) {
@@ -71,6 +75,7 @@ namespace Blazorify.Bootstrap {
 		private async Task HandleKeyDown(KeyboardEventArgs args) {
 			if (args.Key == "Escape" && this.State.Open) {
 				this.State.Open = false;
+				this.Modal?.IgnoreEscape();
 
 				if (this.State.ToggleElement is ElementReference toggle) {
 					await toggle.FocusAsync();
