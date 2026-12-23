@@ -41,7 +41,8 @@ namespace Blazorify.Bootstrap {
 		public Int32 PageCount { get; set; } = 0;
 
 		/// <summary>
-		/// <see cref="Bootstrap.Size.Small"/> or <see cref="Bootstrap.Size.Large"/>.
+		/// <see cref="Bootstrap.Size.Small"/> or <see cref="Bootstrap.Size.Large"/>, which is drawn at the normal size on
+		/// a phone.
 		/// </summary>
 		[Parameter]
 		[BindClass("pagination-sm", Bootstrap.Size.Small)]

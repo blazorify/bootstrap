@@ -75,6 +75,7 @@ public sealed class PaginationTest : IClassFixture<BrowserHost>, IAsyncLifetime 
 	[InlineData("of-20-18")]
 	[InlineData("of-200-100")]
 	[InlineData("of-200-198")]
+	[InlineData("large")]
 	public async Task OnAPhone_TheListFitsItsBox(String list) {
 		await this.page.SetViewportSizeAsync(390, 844);
 
@@ -98,5 +99,23 @@ public sealed class PaginationTest : IClassFixture<BrowserHost>, IAsyncLifetime 
 		);
 
 		Assert.Equal(expected, String.Join(" ", shown));
+	}
+
+	/// <summary>
+	/// A large list keeps its size on a wide screen and is drawn at the normal one on a phone, where its next arrow
+	/// was cut off.
+	/// </summary>
+	[Theory]
+	[InlineData(390, "12px", "16px")]
+	[InlineData(575, "12px", "16px")]
+	[InlineData(576, "24px", "20px")]
+	[InlineData(1280, "24px", "20px")]
+	public async Task ALargeList_IsLargeOnlyOnAWideScreen(Int32 width, String padding, String fontSize) {
+		await this.page.SetViewportSizeAsync(width, 844);
+
+		var link = this.page.Locator("#large .active .page-link");
+
+		await Assertions.Expect(link).ToHaveCSSAsync("padding-left", padding);
+		await Assertions.Expect(link).ToHaveCSSAsync("font-size", fontSize);
 	}
 }

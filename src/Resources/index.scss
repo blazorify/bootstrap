@@ -1,1 +1,8 @@
 @import "bootstrap/bootstrap.scss";
+
+// A large pagination is wider than a phone, so there it takes the normal size.
+@include media-breakpoint-down(sm) {
+  .pagination-lg {
+    @include pagination-size($pagination-padding-y, $pagination-padding-x, $pagination-font-size, $pagination-border-radius);
+  }
+}
