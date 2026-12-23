@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Blazorify.Bootstrap.Attributes;
 using Blazorify.Bootstrap.Utilities;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Blazorify.Bootstrap {
 	public abstract class BuiComponentBase : ComponentBase {
@@ -95,6 +96,14 @@ namespace Blazorify.Bootstrap {
 			await this.OnBindClassAppliedAsync();
 
 			await this.InvokeAsync(StateHasChanged);
+		}
+
+		// A handler the component renders itself replaces the caller's @onkeydown on the same element, so it calls
+		// that one too.
+		private protected async Task InvokeCallerKeyDownAsync(KeyboardEventArgs args) {
+			if (this.AdditionalAttributes?.GetValueOrDefault("onkeydown") is EventCallback<KeyboardEventArgs> callback) {
+				await callback.InvokeAsync(args);
+			}
 		}
 
 		protected virtual async Task OnBindClassAppliedAsync() {
