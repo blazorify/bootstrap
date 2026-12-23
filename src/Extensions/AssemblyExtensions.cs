@@ -1,27 +1,22 @@
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 
 namespace System.Reflection {
 	public static class AssemblyExtensions {
-		private static Dictionary<Assembly, String[]> AssemblyResourceNames = [];
+		// Requests read this at the same time, the first ones included.
+		private static readonly ConcurrentDictionary<Assembly, String[]> AssemblyResourceNames = new();
 
-		private static void EnsureResourcesLoaded(this Assembly assembly) {
-			if (!AssemblyResourceNames.ContainsKey(assembly)) {
-				AssemblyResourceNames.Add(assembly, assembly.GetManifestResourceNames());
-			}
+		private static String[] GetResourceNames(this Assembly assembly) {
+			return AssemblyResourceNames.GetOrAdd(assembly, key => key.GetManifestResourceNames());
 		}
 
 		public static Boolean ResourceExists(this Assembly assembly, String resourceName) {
-			assembly.EnsureResourcesLoaded();
-
-			return AssemblyResourceNames[assembly].Any(name => name.Equals(resourceName, StringComparison.OrdinalIgnoreCase));
+			return assembly.GetResourceNames().Any(name => name.Equals(resourceName, StringComparison.OrdinalIgnoreCase));
 		}
 
 		public static Byte[] GetResource(this Assembly assembly, String resourceName) {
-			assembly.EnsureResourcesLoaded();
-
-			var resourceNameNormalized = AssemblyResourceNames[assembly].FirstOrDefault(
+			var resourceNameNormalized = assembly.GetResourceNames().FirstOrDefault(
 				name => name.Equals(resourceName, StringComparison.OrdinalIgnoreCase)
 			);
 
@@ -43,9 +38,7 @@ namespace System.Reflection {
 		}
 
 		public static String GetResourceAsText(this Assembly assembly, String resourceName) {
-			assembly.EnsureResourcesLoaded();
-
-			var resourceNameNormalized = AssemblyResourceNames[assembly].FirstOrDefault(
+			var resourceNameNormalized = assembly.GetResourceNames().FirstOrDefault(
 				name => name.Equals(resourceName, StringComparison.OrdinalIgnoreCase)
 			);
 
